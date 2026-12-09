@@ -268,7 +268,9 @@ const App = () => {
             {/* Module CAP Devoirs - enseignant, Resp. Division, surveillant, admin (tâche 10) */}
             <Route path="/devoirs/*" element={
               <ProtectedRoute module={MODULES.DEVOIRS}>
-                <DevoirsRoutes />
+                <DefaultLayout>
+                  <DevoirsRoutes />
+                </DefaultLayout>
               </ProtectedRoute>
             } />
 

@@ -39,7 +39,7 @@ export function usePushNotifications() {
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: VAPID_PUBLIC_KEY ? urlBase64ToUint8Array(VAPID_PUBLIC_KEY) : undefined,
-      })
+      } as PushSubscriptionOptionsInit)
 
       // Envoyer la subscription au backend (tâche 08 — PushService)
       await HttpService.post('devoirs/push/subscribe', {

@@ -2,40 +2,45 @@ import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import {
   CCard, CCardBody, CCardHeader, CCol, CRow,
-  CSpinner, CButton, CAlert, CBadge,
+  CSpinner, CButton, CBadge,
   CTable, CTableBody, CTableDataCell,
   CTableHead, CTableHeaderCell, CTableRow,
   CFormSelect,
 } from '@coreui/react'
+import { showError, showSuccess, friendlyError } from '@/components/common/ActionResult'
+import ConfirmModal from '@/components/modals/ConfirmModal'
 import devoirsService from '@/services/devoirs.service'
 import type { SurveillantDisponible } from '@/types/devoirs.types'
 
 const AffectationSurveillants: React.FC = () => {
-  const { id }    = useParams<{ id: string }>()
-  const devoirId  = Number(id)
+  const { id }  = useParams<{ id: string }>()
+  const devoirId = Number(id)
+
   const [disponibles, setDisponibles] = useState<SurveillantDisponible[]>([])
   const [loading, setLoading]         = useState(true)
   const [selection, setSelection]     = useState<Record<number, string>>({})
-  const [msg, setMsg]                 = useState<{ color: string; text: string } | null>(null)
+  const [confirmVisible, setConfirm]  = useState(false)
+  const [busy, setBusy]               = useState(false)
 
   useEffect(() => {
     devoirsService.getSurveillantsDisponibles(devoirId)
       .then((res: any) => setDisponibles(res.data?.data ?? []))
-      .catch(() => {})
+      .catch((err: any) => showError('Chargement impossible', friendlyError(err)))
       .finally(() => setLoading(false))
   }, [devoirId])
 
   const affecter = async () => {
+    setConfirm(false)
     const payload = Object.entries(selection).map(([agentId, role]) => ({
       agent_id: Number(agentId), agent_type: 'professor', role,
     }))
     if (!payload.length) return
+    setBusy(true)
     try {
       await devoirsService.affecter(devoirId, payload)
-      setMsg({ color: 'success', text: 'Surveillants affectés avec succès.' })
-    } catch {
-      setMsg({ color: 'danger', text: "Erreur lors de l'affectation." })
-    }
+      await showSuccess('Surveillants affectés', 'Les convocations seront envoyées automatiquement.')
+    } catch (err) { showError('Erreur', friendlyError(err)) }
+    finally { setBusy(false) }
   }
 
   return (
@@ -45,13 +50,12 @@ const AffectationSurveillants: React.FC = () => {
           <CCard className="mb-4">
             <CCardHeader><strong>Affectation des surveillants</strong></CCardHeader>
             <CCardBody>
-              {msg && <CAlert color={msg.color} dismissible onClose={() => setMsg(null)}>{msg.text}</CAlert>}
               {loading ? (
                 <div className="text-center p-4"><CSpinner color="primary" size="sm" /></div>
               ) : (
                 <>
                   <p className="text-medium-emphasis mb-3">
-                    Agents disponibles, triés par charge de surveillance (moins chargé en premier).
+                    Agents disponibles, triés par charge (moins chargé en premier).
                   </p>
                   <CTable small hover responsive>
                     <CTableHead>
@@ -71,15 +75,13 @@ const AffectationSurveillants: React.FC = () => {
                             </CBadge>
                           </CTableDataCell>
                           <CTableDataCell>
-                            <CFormSelect
-                              size="sm"
+                            <CFormSelect size="sm"
                               value={selection[s.agent_id] ?? ''}
                               onChange={e => setSelection(prev =>
                                 e.target.value
                                   ? { ...prev, [s.agent_id]: e.target.value }
                                   : Object.fromEntries(Object.entries(prev).filter(([k]) => Number(k) !== s.agent_id))
-                              )}
-                            >
+                              )}>
                               <option value="">— Non sélectionné —</option>
                               <option value="principal">Principal</option>
                               <option value="appui">Appui</option>
@@ -89,12 +91,9 @@ const AffectationSurveillants: React.FC = () => {
                       ))}
                     </CTableBody>
                   </CTable>
-                  <CButton
-                    color="primary"
-                    className="mt-3"
-                    onClick={affecter}
-                    disabled={!Object.keys(selection).length}
-                  >
+                  <CButton color="primary" className="mt-3"
+                    disabled={!Object.keys(selection).length || busy}
+                    onClick={() => setConfirm(true)}>
                     Confirmer l'affectation
                   </CButton>
                 </>
@@ -103,6 +102,17 @@ const AffectationSurveillants: React.FC = () => {
           </CCard>
         </CCol>
       </CRow>
+
+      <ConfirmModal
+        visible={confirmVisible}
+        onClose={() => setConfirm(false)}
+        onConfirm={affecter}
+        type="info"
+        title="Affecter les surveillants ?"
+        message={`Affecter ${Object.keys(selection).length} surveillant(s) à ce devoir ?`}
+        confirmText="Oui, affecter"
+        loading={busy}
+      />
     </>
   )
 }

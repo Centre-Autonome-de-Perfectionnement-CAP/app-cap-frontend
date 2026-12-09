@@ -3,7 +3,6 @@ import {
   cilSpeedometer,
   cilCalendar,
   cilList,
-  cilPencil,
   cilCheckCircle,
   cilPeople,
   cilTask,
@@ -13,15 +12,13 @@ import {
 import { CNavItem, CNavTitle } from '@coreui/react'
 
 const getDevoirsNavigation = (role: string | null) => {
-  const isEnseignant        = role === 'professeur'
-  const isResponsableDivision = role === 'chef-division' || role === 'responsable-division'
-  const isAdmin             = role === 'admin'
+  const isProf    = role === 'professeur'
+  const isRespDiv = role === 'chef-division' || role === 'responsable-division'
+  const isAdmin   = role === 'admin'
 
+  // ── Section commune : toujours visible ──────────────────────────────────
   const nav: any[] = [
-    {
-      component: CNavTitle,
-      name: 'CAP Devoirs',
-    },
+    { component: CNavTitle, name: 'CAP Devoirs' },
     {
       component: CNavItem,
       name: 'Dashboard',
@@ -36,12 +33,10 @@ const getDevoirsNavigation = (role: string | null) => {
     },
   ]
 
-  if (isEnseignant || isAdmin) {
+  // ── Section Enseignant (professeur ou admin) ─────────────────────────────
+  if (isProf || isAdmin) {
     nav.push(
-      {
-        component: CNavTitle,
-        name: 'Mes devoirs',
-      },
+      { component: CNavTitle, name: 'Mes devoirs' },
       {
         component: CNavItem,
         name: 'Mes devoirs',
@@ -63,12 +58,10 @@ const getDevoirsNavigation = (role: string | null) => {
     )
   }
 
-  if (isResponsableDivision || isAdmin) {
+  // ── Section Responsable Division (ou admin) ──────────────────────────────
+  if (isRespDiv || isAdmin) {
     nav.push(
-      {
-        component: CNavTitle,
-        name: 'Validation',
-      },
+      { component: CNavTitle, name: 'Division' },
       {
         component: CNavItem,
         name: 'À valider',
@@ -90,12 +83,10 @@ const getDevoirsNavigation = (role: string | null) => {
     )
   }
 
+  // ── Section Administration (admin uniquement) ────────────────────────────
   if (isAdmin) {
     nav.push(
-      {
-        component: CNavTitle,
-        name: 'Administration',
-      },
+      { component: CNavTitle, name: 'Administration' },
       {
         component: CNavItem,
         name: "Journal d'audit",

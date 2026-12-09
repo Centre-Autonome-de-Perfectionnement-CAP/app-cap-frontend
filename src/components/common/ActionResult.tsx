@@ -29,9 +29,9 @@ export interface ActionResultOptions {
 }
 
 const THEME: Record<ActionResultType, { ring: string; bg: string; color: string; icon: any; button: string }> = {
-  success: { ring: '#bbf7d0', bg: '#f0fdf4', color: '#15803d', icon: cilCheckAlt, button: '#15803d' },
-  error:   { ring: '#fecaca', bg: '#fef2f2', color: '#b91c1c', icon: cilX,        button: '#334155' },
-  warning: { ring: '#fde68a', bg: '#fffbeb', color: '#b45309', icon: cilWarning,  button: '#334155' },
+  success: { ring: '#bbf7d0', bg: '#f0fdf4', color: '#15803d', icon: cilCheckAlt, button: '#321fdb' },
+  error:   { ring: '#fecaca', bg: '#fef2f2', color: '#b91c1c', icon: cilX,        button: '#321fdb' },
+  warning: { ring: '#fde68a', bg: '#fffbeb', color: '#b45309', icon: cilWarning,  button: '#321fdb' },
 }
 
 // ─── Vue ────────────────────────────────────────────────────────────────────────

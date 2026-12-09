@@ -5,25 +5,27 @@ import {
   CTable, CTableBody, CTableDataCell,
   CTableHead, CTableHeaderCell, CTableRow,
   CModal, CModalBody, CModalFooter, CModalHeader,
-  CFormTextarea, CAlert,
+  CFormTextarea,
 } from '@coreui/react'
-import { useNavigate } from 'react-router-dom'
+import { showError, showSuccess, friendlyError } from '@/components/common/ActionResult'
+import ConfirmModal from '@/components/modals/ConfirmModal'
 import devoirsService from '@/services/devoirs.service'
 import type { Devoir } from '@/types/devoirs.types'
 
 const AValider: React.FC = () => {
-  const [file, setFile]       = useState<Devoir[]>([])
-  const [loading, setLoading] = useState(true)
-  const [selected, setSelected] = useState<number[]>([])
-  const [modal, setModal]     = useState<{ id: number } | null>(null)
-  const [motif, setMotif]     = useState('')
-  const [msg, setMsg]         = useState<{ color: string; text: string } | null>(null)
+  const [file, setFile]             = useState<Devoir[]>([])
+  const [loading, setLoading]       = useState(true)
+  const [selected, setSelected]     = useState<number[]>([])
+  const [refusModal, setRefusModal] = useState<{ id: number } | null>(null)
+  const [motif, setMotif]           = useState('')
+  const [confirmLot, setConfirmLot] = useState(false)
+  const [busy, setBusy]             = useState(false)
 
   const charger = () => {
     setLoading(true)
     devoirsService.getFileAValider()
       .then((res: any) => setFile(res.data?.data ?? []))
-      .catch(() => {})
+      .catch((err: any) => showError('Chargement impossible', friendlyError(err)))
       .finally(() => setLoading(false))
   }
 
@@ -32,37 +34,36 @@ const AValider: React.FC = () => {
   const accepter = async (id: number) => {
     try {
       await devoirsService.accepter(id)
-      setMsg({ color: 'success', text: 'Devoir validé avec succès.' })
+      await showSuccess('Devoir validé', 'Le devoir a été validé avec succès.')
       charger()
-    } catch {
-      setMsg({ color: 'danger', text: 'Erreur lors de la validation.' })
-    }
+    } catch (err) { showError('Erreur', friendlyError(err)) }
   }
 
   const confirmerRefus = async () => {
-    if (!modal) return
+    if (!refusModal) return
+    if (!motif.trim()) { showError('Champ obligatoire', 'Le motif de refus est obligatoire.'); return }
+    setBusy(true)
     try {
-      await devoirsService.refuser(modal.id, motif)
-      setMsg({ color: 'success', text: 'Devoir refusé.' })
-      setModal(null)
+      await devoirsService.refuser(refusModal.id, motif)
+      await showSuccess('Devoir refusé', 'L\'enseignant a été notifié du motif de refus.')
+      setRefusModal(null)
       charger()
-    } catch {
-      setMsg({ color: 'danger', text: 'Le motif est obligatoire.' })
-    }
+    } catch (err) { showError('Erreur', friendlyError(err)) }
+    finally { setBusy(false) }
   }
 
   const validerLot = async () => {
+    setConfirmLot(false)
+    setBusy(true)
     try {
       const res: any = await devoirsService.validerLot(selected)
-      setMsg({
-        color: 'success',
-        text: `${res.data?.valides?.length ?? 0} validé(s), ${res.data?.ignores?.length ?? 0} ignoré(s).`,
-      })
+      const v = res.data?.valides?.length ?? 0
+      const i = res.data?.ignores?.length ?? 0
+      await showSuccess('Validation en lot', `${v} devoir(s) validé(s), ${i} ignoré(s) (conflits non résolus).`)
       charger()
       setSelected([])
-    } catch {
-      setMsg({ color: 'danger', text: 'Erreur lors de la validation en lot.' })
-    }
+    } catch (err) { showError('Erreur', friendlyError(err)) }
+    finally { setBusy(false) }
   }
 
   return (
@@ -73,18 +74,12 @@ const AValider: React.FC = () => {
             <CCardHeader className="d-flex justify-content-between align-items-center">
               <strong>Devoirs à valider</strong>
               {selected.length > 0 && (
-                <CButton color="success" size="sm" onClick={validerLot}>
+                <CButton color="success" size="sm" disabled={busy} onClick={() => setConfirmLot(true)}>
                   Valider la sélection ({selected.length})
                 </CButton>
               )}
             </CCardHeader>
             <CCardBody>
-              {msg && (
-                <CAlert color={msg.color} dismissible onClose={() => setMsg(null)}>
-                  {msg.text}
-                </CAlert>
-              )}
-
               {loading ? (
                 <div className="text-center p-4"><CSpinner color="primary" size="sm" /></div>
               ) : file.length === 0 ? (
@@ -94,11 +89,9 @@ const AValider: React.FC = () => {
                   <CTableHead>
                     <CTableRow>
                       <CTableHeaderCell>
-                        <input
-                          type="checkbox"
+                        <input type="checkbox"
                           onChange={e => setSelected(e.target.checked ? file.map(d => d.id) : [])}
-                          checked={selected.length === file.length && file.length > 0}
-                        />
+                          checked={selected.length === file.length && file.length > 0} />
                       </CTableHeaderCell>
                       <CTableHeaderCell>Intitulé</CTableHeaderCell>
                       <CTableHeaderCell>Matière</CTableHeaderCell>
@@ -111,33 +104,18 @@ const AValider: React.FC = () => {
                     {file.map(d => (
                       <CTableRow key={d.id}>
                         <CTableDataCell>
-                          <input
-                            type="checkbox"
-                            checked={selected.includes(d.id)}
-                            onChange={e => setSelected(s =>
-                              e.target.checked ? [...s, d.id] : s.filter(x => x !== d.id)
-                            )}
-                          />
+                          <input type="checkbox" checked={selected.includes(d.id)}
+                            onChange={e => setSelected(s => e.target.checked ? [...s, d.id] : s.filter(x => x !== d.id))} />
                         </CTableDataCell>
                         <CTableDataCell><small>{d.intitule}</small></CTableDataCell>
                         <CTableDataCell><small>{d.matiere?.libelle ?? '—'}</small></CTableDataCell>
                         <CTableDataCell><small>{d.date ?? '—'} {d.heure_debut ?? ''}</small></CTableDataCell>
                         <CTableDataCell>
-                          <CBadge color="light" textColor="dark" size="sm">
-                            {d.classes?.length ?? 0} classe(s)
-                          </CBadge>
+                          <CBadge color="light" textColor="dark" size="sm">{d.classes?.length ?? 0} classe(s)</CBadge>
                         </CTableDataCell>
                         <CTableDataCell className="d-flex gap-1">
-                          <CButton color="success" size="sm" onClick={() => accepter(d.id)}>
-                            Valider
-                          </CButton>
-                          <CButton
-                            color="danger"
-                            size="sm"
-                            onClick={() => { setModal({ id: d.id }); setMotif('') }}
-                          >
-                            Refuser
-                          </CButton>
+                          <CButton color="success" size="sm" disabled={busy} onClick={() => accepter(d.id)}>Valider</CButton>
+                          <CButton color="danger"  size="sm" disabled={busy} onClick={() => { setRefusModal({ id: d.id }); setMotif('') }}>Refuser</CButton>
                         </CTableDataCell>
                       </CTableRow>
                     ))}
@@ -149,21 +127,32 @@ const AValider: React.FC = () => {
         </CCol>
       </CRow>
 
-      <CModal visible={modal !== null} onClose={() => setModal(null)}>
+      {/* Modal de saisie du motif de refus */}
+      <CModal visible={refusModal !== null} onClose={() => setRefusModal(null)}>
         <CModalHeader>Motif de refus</CModalHeader>
         <CModalBody>
-          <CFormTextarea
-            rows={3}
-            placeholder="Expliquez le motif de refus (obligatoire)..."
-            value={motif}
-            onChange={e => setMotif(e.target.value)}
-          />
+          <CFormTextarea rows={3} placeholder="Expliquez le motif de refus (obligatoire)..."
+            value={motif} onChange={e => setMotif(e.target.value)} />
         </CModalBody>
         <CModalFooter>
-          <CButton color="secondary" onClick={() => setModal(null)}>Annuler</CButton>
-          <CButton color="danger" onClick={confirmerRefus}>Confirmer le refus</CButton>
+          <CButton color="secondary" onClick={() => setRefusModal(null)}>Annuler</CButton>
+          <CButton color="danger" disabled={busy} onClick={confirmerRefus}>
+            {busy ? <CSpinner size="sm" /> : 'Confirmer le refus'}
+          </CButton>
         </CModalFooter>
       </CModal>
+
+      {/* ConfirmModal CoreUI pour validation en lot */}
+      <ConfirmModal
+        visible={confirmLot}
+        onClose={() => setConfirmLot(false)}
+        onConfirm={validerLot}
+        type="warning"
+        title="Validation en lot"
+        message={`Valider ${selected.length} devoir(s) ? Les devoirs en conflit seront automatiquement ignorés.`}
+        confirmText="Oui, valider"
+        loading={busy}
+      />
     </>
   )
 }

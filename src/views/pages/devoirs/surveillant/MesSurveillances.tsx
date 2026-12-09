@@ -1,39 +1,50 @@
 import React, { useEffect, useState } from 'react'
 import {
   CCard, CCardBody, CCardHeader, CCol, CRow,
-  CSpinner, CBadge, CButton, CAlert,
+  CSpinner, CBadge, CButton,
   CTable, CTableBody, CTableDataCell,
   CTableHead, CTableHeaderCell, CTableRow,
+  CModal, CModalBody, CModalFooter, CModalHeader,
+  CFormTextarea,
 } from '@coreui/react'
 import { useNavigate } from 'react-router-dom'
+import { showError, showSuccess, friendlyError } from '@/components/common/ActionResult'
 import devoirsService from '@/services/devoirs.service'
 import type { Devoir } from '@/types/devoirs.types'
 import { FRONTEND_ROUTES } from '@/constants'
 
 const MesSurveillances: React.FC = () => {
-  const navigate  = useNavigate()
-  const [devoirs, setDevoirs] = useState<Devoir[]>([])
-  const [loading, setLoading] = useState(true)
-  const [msg, setMsg]         = useState<string | null>(null)
+  const navigate = useNavigate()
+
+  const [devoirs, setDevoirs]           = useState<Devoir[]>([])
+  const [loading, setLoading]           = useState(true)
+  const [empModal, setEmpModal]         = useState<Devoir | null>(null)
+  const [motifEmp, setMotifEmp]         = useState('')
+  const [busy, setBusy]                 = useState(false)
 
   useEffect(() => {
     devoirsService.getDevoirs({ per_page: 50 })
       .then((res: any) => setDevoirs(res.data?.data ?? []))
-      .catch(() => {})
+      .catch((err: any) => showError('Chargement impossible', friendlyError(err)))
       .finally(() => setLoading(false))
   }, [])
 
-  const signalerEmpechement = async (d: Devoir) => {
-    const motif = prompt("Motif de l'empêchement :")
-    if (!motif) return
-    const surv = d.surveillances?.[0]
+  const confirmerEmpechement = async () => {
+    if (!empModal) return
+    if (!motifEmp.trim()) { showError('Champ obligatoire', 'Le motif est obligatoire.'); return }
+    const surv = empModal.surveillances?.[0]
     if (!surv) return
+    setBusy(true)
     try {
-      await devoirsService.signalerEmpechement(d.id, {
-        agent_id: surv.agent_id, agent_type: surv.agent_type, motif,
+      await devoirsService.signalerEmpechement(empModal.id, {
+        agent_id: surv.agent_id,
+        agent_type: surv.agent_type,
+        motif: motifEmp,
       })
-      setMsg('Empêchement signalé au Responsable Division.')
-    } catch { setMsg("Erreur lors du signalement.") }
+      await showSuccess('Empêchement signalé', 'Le Responsable Division a été alerté et proposera un remplaçant.')
+      setEmpModal(null)
+    } catch (err) { showError('Erreur', friendlyError(err)) }
+    finally { setBusy(false) }
   }
 
   return (
@@ -43,7 +54,6 @@ const MesSurveillances: React.FC = () => {
           <CCard className="mb-4">
             <CCardHeader><strong>Mes surveillances</strong></CCardHeader>
             <CCardBody>
-              {msg && <CAlert color="info" dismissible onClose={() => setMsg(null)}>{msg}</CAlert>}
               {loading ? (
                 <div className="text-center p-4"><CSpinner color="primary" size="sm" /></div>
               ) : devoirs.length === 0 ? (
@@ -79,7 +89,7 @@ const MesSurveillances: React.FC = () => {
                           )}
                           {d.statut === 'planifie' && (
                             <CButton color="warning" variant="outline" size="sm"
-                              onClick={() => signalerEmpechement(d)}>
+                              onClick={() => { setEmpModal(d); setMotifEmp('') }}>
                               Empêchement
                             </CButton>
                           )}
@@ -93,6 +103,24 @@ const MesSurveillances: React.FC = () => {
           </CCard>
         </CCol>
       </CRow>
+
+      {/* Modal de saisie du motif d'empêchement */}
+      <CModal visible={empModal !== null} onClose={() => setEmpModal(null)}>
+        <CModalHeader>Signaler un empêchement</CModalHeader>
+        <CModalBody>
+          <p className="text-medium-emphasis small mb-3">
+            Le Responsable Division sera alerté et vous proposera un remplaçant.
+          </p>
+          <CFormTextarea rows={3} placeholder="Motif de l'empêchement (obligatoire)..."
+            value={motifEmp} onChange={e => setMotifEmp(e.target.value)} />
+        </CModalBody>
+        <CModalFooter>
+          <CButton color="secondary" onClick={() => setEmpModal(null)}>Annuler</CButton>
+          <CButton color="warning" disabled={busy} onClick={confirmerEmpechement}>
+            {busy ? <CSpinner size="sm" /> : 'Confirmer l\'empêchement'}
+          </CButton>
+        </CModalFooter>
+      </CModal>
     </>
   )
 }

@@ -25,6 +25,7 @@ import getDemandesNavigation  from './demandes.tsx'   // ← remplace workflow.t
 import whatsappNavigation     from './whatsapp.tsx'
 import getLegacyPrepaNavigation from './legacy-prepa.tsx'
 import getStagesNavigation  from './stages.tsx'
+import getDevoirsNavigation from './devoirs.tsx'
 
 const mainNavigationBase = [
   {
@@ -185,4 +186,5 @@ export {
   whatsappNavigation,
   getLegacyPrepaNavigation,
   getStagesNavigation,
+  getDevoirsNavigation,
 }

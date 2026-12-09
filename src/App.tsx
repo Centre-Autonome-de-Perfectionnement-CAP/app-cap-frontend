@@ -35,6 +35,7 @@ const AdminDbRoutes      = React.lazy(() => import('./views/pages/admin-db/Admin
 const WhatsAppRoutes     = React.lazy(() => import('./views/pages/whatsapp/WhatsAppRoutes.tsx'))
 const StagesRoutes       = React.lazy(() => import('./views/pages/stages/StagesRoutes.tsx'))
 const SupervisorInvitationPage = React.lazy(() => import('./views/pages/stages/SupervisorInvitationPage.tsx'))
+const DevoirsRoutes      = React.lazy(() => import('./views/pages/devoirs/DevoirsRoutes.tsx'))
 const Register           = React.lazy(() => import('./views/pages/register/Register.tsx'))
 const Page404            = React.lazy(() => import('./views/pages/page404/Page404.tsx'))
 const Page500            = React.lazy(() => import('./views/pages/page500/Page500.tsx'))
@@ -263,6 +264,13 @@ const App = () => {
             {/* Lien d'invitation reçu par un superviseur (public) */}
             <Route path="/invitation-superviseur" element={<SupervisorInvitationPage />} />
             <Route path="/invitation-superviseur/:token" element={<SupervisorInvitationPage />} />
+
+            {/* Module CAP Devoirs - enseignant, Resp. Division, surveillant, admin (tâche 10) */}
+            <Route path="/devoirs/*" element={
+              <ProtectedRoute module={MODULES.DEVOIRS}>
+                <DevoirsRoutes />
+              </ProtectedRoute>
+            } />
 
             <Route path="*" element={<Navigate to={FRONTEND_ROUTES.PORTAIL} replace />} />
           </Routes>

@@ -13,6 +13,7 @@ export const MODULES = {
   RH:              'rh',
   SOUTENANCES:     'soutenances',
   ALUMNI:          'alumni',
+  DEVOIRS: 'devoirs',
   DEMANDES:        'demandes',   // ← module gestion des demandes
 } as const
 
@@ -31,6 +32,7 @@ export const MODULE_NAMES: Record<ModuleName, string> = {
   [MODULES.RH]:              'Ressources Humaines',
   [MODULES.SOUTENANCES]:     'Soutenances',
   [MODULES.ALUMNI]:          'Alumni',
+  [MODULES.DEVOIRS]:         'CAP Devoirs',
   [MODULES.DEMANDES]:        'Gestion des Demandes',
 }
 
@@ -47,5 +49,6 @@ export const MODULE_ICONS: Record<ModuleName, string> = {
   [MODULES.RH]:              'cilPeople',
   [MODULES.SOUTENANCES]:     'cilSpeech',
   [MODULES.ALUMNI]:          'cilGroup',
+  [MODULES.DEVOIRS]:         'cilTask',
   [MODULES.DEMANDES]:        'cilTask',
 }

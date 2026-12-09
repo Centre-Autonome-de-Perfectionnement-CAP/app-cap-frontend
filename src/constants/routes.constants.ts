@@ -227,6 +227,29 @@ export const FRONTEND_ROUTES = {
   // ── Module Rattachement Prépa ancien (admin uniquement) ─────────────────────
   LEGACY_PREPA: '/legacy-prepa',
 
+  // ── Module CAP Devoirs ───────────────────────────────────────────────────────
+  DEVOIRS: {
+    ROOT:           '/devoirs',
+    DASHBOARD:      '/devoirs/dashboard',
+    // Enseignant
+    MES_DEVOIRS:    '/devoirs/mes-devoirs',
+    NOUVEAU:        '/devoirs/nouveau',
+    DETAIL:         (id: number | string) => `/devoirs/${id}`,
+    MODIFIER:       (id: number | string) => `/devoirs/${id}/modifier`,
+    // Resp. Division
+    A_VALIDER:      '/devoirs/validation/file',
+    CALENDRIER_DIV: '/devoirs/validation/calendrier',
+    AFFECTATION:    (id: number | string) => `/devoirs/${id}/surveillants`,
+    // Surveillant
+    MES_SURV:       '/devoirs/mes-surveillances',
+    JOUR_J:         (id: number | string) => `/devoirs/${id}/jour-j`,
+    PV:             (id: number | string) => `/devoirs/${id}/pv`,
+    // Calendrier
+    CALENDRIER:     '/devoirs/calendrier',
+    DASHBOARD_KPI:  '/devoirs/kpi',
+    AUDIT:          '/devoirs/audit',
+  },
+
   // Errors
   PAGE_404: '/404',
   PAGE_500: '/500',

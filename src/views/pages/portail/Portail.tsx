@@ -159,6 +159,14 @@ const applications: Application[] = [
     hasBadge: false,
     rolesAllowed: ['admin', 'responsable-division', 'chef-division', 'secretaire'],
   },
+  {
+    title: 'CAP Devoirs',
+    description: 'Planification, validation, surveillance et suivi des devoirs.',
+    image: getAssetUrl('images/cours.png'),
+    url: '/devoirs',
+    hasBadge: false,
+    rolesAllowed: ['admin', 'responsable-division', 'chef-division', 'professeur'],
+  },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────

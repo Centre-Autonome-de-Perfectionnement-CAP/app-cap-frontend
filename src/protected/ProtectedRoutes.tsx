@@ -35,6 +35,7 @@ const rolePermissions: Record<string, Record<string, boolean>> = {
     notes: false,
     presence: false,
     finance: false,
+    devoirs: false,
   },
   // Alias legacy de 'responsable-division' (workflow Demandes) - non restreint
   'chef-division': {},
@@ -48,6 +49,7 @@ const rolePermissions: Record<string, Record<string, boolean>> = {
     notes: false,
     presence: false,
     soutenances: false,
+    devoirs: false,
   },
   // Rôles direction : accès au module demandes uniquement
   'sec-da': {
@@ -74,8 +76,7 @@ const rolePermissions: Record<string, Record<string, boolean>> = {
     soutenances: false,
     finance: false,
   },
-  // Professeur : accès UNIQUEMENT à notes + emploi-du-temps
-  // (le reste est bloqué via la redirection PROFESSEUR_ALLOWED_MODULES ci-dessous)
+  // Professeur : accès à notes + emploi-du-temps + devoirs
   'professeur': {
     portail: false,
     attestations: false,
@@ -88,7 +89,7 @@ const rolePermissions: Record<string, Record<string, boolean>> = {
     finance: false,
     rh: false,
     demandes: false,
-    // notes et emploi-du-temps ne sont PAS listés ici → donc autorisés
+    // notes, emploi-du-temps et devoirs ne sont PAS listés ici → autorisés
   },
   // Responsable (responsable de classe) : accès UNIQUEMENT à /responsable/*
   'responsable': {
@@ -109,7 +110,7 @@ const rolePermissions: Record<string, Record<string, boolean>> = {
 
 // Modules autorisés au professeur (pour la redirection) -
 // mêmes clés réelles que rolePermissions/MODULES ci-dessus.
-const PROFESSEUR_ALLOWED_MODULES = ['notes', 'emploi-du-temps']
+const PROFESSEUR_ALLOWED_MODULES = ['notes', 'emploi-du-temps', 'devoirs']
 
 const isAllowed = (role: string | null, module: string): boolean => {
   if (!role) return false;

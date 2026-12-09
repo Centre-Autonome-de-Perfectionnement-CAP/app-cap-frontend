@@ -1,25 +1,27 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  CCard, CCardBody, CCardHeader, CSpinner, CBadge, CButton,
-  CRow, CCol, CAlert,
+  CCard, CCardBody, CCardHeader, CCol, CRow,
+  CSpinner, CBadge, CButton, CAlert,
+  CTable, CTableBody, CTableDataCell,
+  CTableHead, CTableHeaderCell, CTableRow,
 } from '@coreui/react'
+import CIcon from '@coreui/icons-react'
+import { cilArrowLeft, cilPencil, cilNotes } from '@coreui/icons'
 import devoirsService from '@/services/devoirs.service'
 import type { Devoir } from '@/types/devoirs.types'
 import { FRONTEND_ROUTES } from '@/constants'
-import { useAuth } from '@/contexts'
 
-const COLOR: Record<string, string> = {
+const STATUT_COLOR: Record<string, string> = {
   brouillon: 'secondary', soumis: 'warning', valide: 'success',
   rejete: 'danger', planifie: 'info', en_cours: 'primary',
   termine: 'dark', cloture: 'dark', reporte: 'warning', annule: 'danger',
 }
 
 const DevoirDetail: React.FC = () => {
-  const { id }  = useParams<{ id: string }>()
+  const { id }   = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { role } = useAuth()
-  const [devoir, setDevoir] = useState<Devoir | null>(null)
+  const [devoir, setDevoir]   = useState<Devoir | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -30,80 +32,93 @@ const DevoirDetail: React.FC = () => {
       .finally(() => setLoading(false))
   }, [id])
 
-  if (loading) return <div className="text-center py-5"><CSpinner /></div>
-  if (!devoir)  return <CAlert color="danger">Devoir introuvable.</CAlert>
+  if (loading) return <div className="text-center p-4"><CSpinner color="primary" /></div>
+  if (!devoir) return <CAlert color="danger">Devoir introuvable.</CAlert>
 
   const isEditable = devoir.statut === 'brouillon' || devoir.statut === 'rejete'
 
   return (
-    <div className="p-3">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4 className="mb-0">{devoir.intitule}</h4>
-        <CBadge color={COLOR[devoir.statut] ?? 'secondary'} className="fs-6">{devoir.statut}</CBadge>
-      </div>
-
-      {devoir.motif_refus && (
-        <CAlert color="danger" className="mb-3">
-          <strong>Motif de refus :</strong> {devoir.motif_refus}
-        </CAlert>
-      )}
-
-      <CRow className="g-3 mb-3">
-        <CCol xs={12} md={6}>
-          <CCard className="h-100">
-            <CCardHeader>Informations</CCardHeader>
+    <>
+      <CRow>
+        <CCol xs={12}>
+          <CCard className="mb-4">
+            <CCardHeader className="d-flex justify-content-between align-items-center">
+              <strong>{devoir.intitule}</strong>
+              <CBadge color={STATUT_COLOR[devoir.statut] ?? 'secondary'}>
+                {devoir.statut}
+              </CBadge>
+            </CCardHeader>
             <CCardBody>
-              <p><strong>Type :</strong> {devoir.type === 'surveille' ? 'Surveillé' : 'Non surveillé'}</p>
-              <p><strong>Nature :</strong> {devoir.nature}</p>
-              <p><strong>Matière :</strong> {devoir.matiere?.libelle ?? '—'}</p>
-              <p><strong>Enseignant :</strong> {devoir.enseignant?.nom ?? '—'}</p>
-              {devoir.date && <p><strong>Date :</strong> {devoir.date} à {devoir.heure_debut ?? '—'} ({devoir.duree_minutes} min)</p>}
-              {devoir.date_limite && <p><strong>Date limite :</strong> {devoir.date_limite}</p>}
-            </CCardBody>
-          </CCard>
-        </CCol>
-        <CCol xs={12} md={6}>
-          <CCard className="h-100">
-            <CCardHeader>Historique des statuts</CCardHeader>
-            <CCardBody>
-              {!devoir.historique?.length ? (
-                <p className="text-muted mb-0">Aucun historique.</p>
-              ) : (
-                <ul className="list-unstyled mb-0">
-                  {devoir.historique.map((h, i) => (
-                    <li key={i} className="mb-1 small">
-                      <CBadge color={COLOR[h.statut_apres] ?? 'secondary'}>{h.statut_apres}</CBadge>
-                      <span className="ms-2 text-muted">{h.le?.slice(0, 16)} — {h.role}</span>
-                      {h.motif && <span className="ms-2 fst-italic">« {h.motif} »</span>}
-                    </li>
-                  ))}
-                </ul>
+              {devoir.motif_refus && (
+                <CAlert color="danger" className="mb-3">
+                  <strong>Motif de refus :</strong> {devoir.motif_refus}
+                </CAlert>
               )}
+
+              <CRow className="mb-3">
+                <CCol md={6}>
+                  <table className="table table-sm">
+                    <tbody>
+                      <tr><td className="fw-semibold" style={{ width: 150 }}>Type</td><td>{devoir.type === 'surveille' ? 'Surveillé' : 'Non surveillé'}</td></tr>
+                      <tr><td className="fw-semibold">Nature</td><td>{devoir.nature}</td></tr>
+                      <tr><td className="fw-semibold">Matière</td><td>{devoir.matiere?.libelle ?? '—'}</td></tr>
+                      <tr><td className="fw-semibold">Enseignant</td><td>{devoir.enseignant?.nom ?? '—'}</td></tr>
+                      {devoir.date && <tr><td className="fw-semibold">Date</td><td>{devoir.date} {devoir.heure_debut ?? ''} {devoir.duree_minutes ? `(${devoir.duree_minutes} min)` : ''}</td></tr>}
+                      {devoir.date_limite && <tr><td className="fw-semibold">Date limite</td><td>{devoir.date_limite}</td></tr>}
+                    </tbody>
+                  </table>
+                </CCol>
+
+                {devoir.historique && devoir.historique.length > 0 && (
+                  <CCol md={6}>
+                    <p className="fw-semibold mb-2">Historique des statuts</p>
+                    <CTable small>
+                      <CTableHead>
+                        <CTableRow>
+                          <CTableHeaderCell>Statut</CTableHeaderCell>
+                          <CTableHeaderCell>Rôle</CTableHeaderCell>
+                          <CTableHeaderCell>Date</CTableHeaderCell>
+                        </CTableRow>
+                      </CTableHead>
+                      <CTableBody>
+                        {devoir.historique.map((h, i) => (
+                          <CTableRow key={i}>
+                            <CTableDataCell>
+                              <CBadge color={STATUT_COLOR[h.statut_apres] ?? 'secondary'} size="sm">
+                                {h.statut_apres}
+                              </CBadge>
+                            </CTableDataCell>
+                            <CTableDataCell><small>{h.role}</small></CTableDataCell>
+                            <CTableDataCell><small>{h.le?.slice(0, 16)}</small></CTableDataCell>
+                          </CTableRow>
+                        ))}
+                      </CTableBody>
+                    </CTable>
+                  </CCol>
+                )}
+              </CRow>
+
+              <div className="d-flex gap-2 flex-wrap">
+                <CButton color="secondary" variant="ghost" size="sm" onClick={() => navigate(-1)}>
+                  <CIcon icon={cilArrowLeft} className="me-1" />Retour
+                </CButton>
+                {isEditable && (
+                  <CButton color="primary" size="sm" onClick={() => navigate(FRONTEND_ROUTES.DEVOIRS.MODIFIER(devoir.id))}>
+                    <CIcon icon={cilPencil} className="me-1" />Modifier
+                  </CButton>
+                )}
+                {devoir.statut === 'termine' && (
+                  <CButton color="success" size="sm" variant="outline"
+                    onClick={() => devoirsService.preparerNotes(devoir.id)}>
+                    <CIcon icon={cilNotes} className="me-1" />Lancer saisie Notes
+                  </CButton>
+                )}
+              </div>
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
-
-      <div className="d-flex gap-2 flex-wrap">
-        {isEditable && (
-          <CButton color="primary" onClick={() => navigate(FRONTEND_ROUTES.DEVOIRS.MODIFIER(devoir.id))}>
-            ✏️ Modifier
-          </CButton>
-        )}
-        {devoir.statut === 'termine' && (
-          <CButton color="success" variant="outline"
-            onClick={() => devoirsService.preparerNotes(devoir.id).then(() => alert('Évaluation créée dans CAP Notes'))}>
-            📊 Lancer saisie Notes
-          </CButton>
-        )}
-        {(devoir.statut === 'planifie' || devoir.statut === 'en_cours') && (
-          <CButton color="info" variant="outline" onClick={() => navigate(FRONTEND_ROUTES.DEVOIRS.JOUR_J(devoir.id))}>
-            🏫 Jour J
-          </CButton>
-        )}
-        <CButton color="light" onClick={() => navigate(-1)}>← Retour</CButton>
-      </div>
-    </div>
+    </>
   )
 }
 

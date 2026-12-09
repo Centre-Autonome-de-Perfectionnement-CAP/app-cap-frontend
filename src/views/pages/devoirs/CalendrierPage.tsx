@@ -1,13 +1,12 @@
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import frLocale from '@fullcalendar/core/locales/fr'
-import { CCard, CCardBody, CCardHeader } from '@coreui/react'
-import devoirsService from '@/services/devoirs.service'
-import type { EvenementCalendrier } from '@/types/devoirs.types'
+import { CCard, CCardBody, CCardHeader, CCol, CRow } from '@coreui/react'
 import { useNavigate } from 'react-router-dom'
+import devoirsService from '@/services/devoirs.service'
 import { FRONTEND_ROUTES } from '@/constants'
 
 const COLOR_MAP: Record<string, string> = {
@@ -18,14 +17,15 @@ const COLOR_MAP: Record<string, string> = {
 
 const CalendrierPage: React.FC = () => {
   const navigate = useNavigate()
-  const calRef   = useRef<FullCalendar>(null)
 
   const fetchEvents = useCallback(
-    async (info: { startStr: string; endStr: string }, success: (e: any[]) => void, failure: () => void) => {
+    async (info: any, success: any, failure: any) => {
       try {
-        const res: any = await devoirsService.getCalendrier({ du: info.startStr.slice(0, 10), au: info.endStr.slice(0, 10) })
-        const events: EvenementCalendrier[] = res.data?.data ?? []
-        success(events.map(e => ({
+        const res: any = await devoirsService.getCalendrier({
+          du: info.startStr.slice(0, 10),
+          au: info.endStr.slice(0, 10),
+        })
+        success((res.data?.data ?? []).map((e: any) => ({
           id: String(e.id),
           title: e.title,
           start: e.start,
@@ -39,25 +39,30 @@ const CalendrierPage: React.FC = () => {
   )
 
   return (
-    <CCard>
-      <CCardHeader><strong>Calendrier des devoirs</strong></CCardHeader>
-      <CCardBody>
-        <FullCalendar
-          ref={calRef}
-          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-          initialView="dayGridMonth"
-          locale={frLocale}
-          headerToolbar={{
-            left: 'prev,next today',
-            center: 'title',
-            right: 'dayGridMonth,timeGridWeek',
-          }}
-          events={fetchEvents}
-          eventClick={({ event }) => navigate(FRONTEND_ROUTES.DEVOIRS.DETAIL(Number(event.id)))}
-          height="auto"
-        />
-      </CCardBody>
-    </CCard>
+    <>
+      <CRow>
+        <CCol xs={12}>
+          <CCard className="mb-4">
+            <CCardHeader><strong>Calendrier des devoirs</strong></CCardHeader>
+            <CCardBody>
+              <FullCalendar
+                plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+                initialView="dayGridMonth"
+                locale={frLocale}
+                headerToolbar={{
+                  left: 'prev,next today',
+                  center: 'title',
+                  right: 'dayGridMonth,timeGridWeek',
+                }}
+                events={fetchEvents}
+                eventClick={({ event }) => navigate(FRONTEND_ROUTES.DEVOIRS.DETAIL(Number(event.id)))}
+                height="auto"
+              />
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
+    </>
   )
 }
 

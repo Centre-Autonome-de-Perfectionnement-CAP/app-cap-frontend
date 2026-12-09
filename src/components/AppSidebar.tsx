@@ -35,6 +35,7 @@ import {
   whatsappNavigation,
   getLegacyPrepaNavigation,
   getStagesNavigation,
+  getDevoirsNavigation,
 } from '../_nav/index.tsx'
 
 // Rôles qui n'ont pas accès au portail - pas de bouton "Retour au Portail"
@@ -55,6 +56,7 @@ const AppSidebar = () => {
     if (path.startsWith('/inscription'))  return inscriptionNavigation
     if (path.startsWith('/demandes'))     return getDemandesNavigation(role)
     if (path.startsWith('/stages'))       return getStagesNavigation(role)
+    if (path.startsWith('/devoirs'))      return getDevoirsNavigation(role)
     if (path.startsWith('/attestations')) return attestationNavigation
     if (path.startsWith('/notes'))        return getNoteNavigation(role)
     if (path.startsWith('/rh'))           return getRhNavigation(role)

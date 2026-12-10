@@ -24,7 +24,7 @@ const MesSurveillances: React.FC = () => {
 
   useEffect(() => {
     devoirsService.getDevoirs({ per_page: 50 })
-      .then((res: any) => setDevoirs(res.data?.data ?? []))
+      .then((res: any) => setDevoirs(Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])))
       .catch((err: any) => showError('Chargement impossible', friendlyError(err)))
       .finally(() => setLoading(false))
   }, [])

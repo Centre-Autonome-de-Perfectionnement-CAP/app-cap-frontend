@@ -106,8 +106,7 @@ class DevoirsService {
   createDevoir(data: CreateDevoirPayload) {
     return HttpService.post(BASE, data)
   }
-  /** Brouillon minimal depuis le wizard (étape 0 : intitulé + type uniquement). */
-  createDraft(data: { intitule: string; type: 'surveille' | 'non_surveille'; nature?: string }) {
+  createDraft(data: { intitule: string; type: 'surveille' | 'non_surveille'; nature?: string; enseignant_id?: number | null }) {
     return HttpService.post(`${BASE}/draft`, data)
   }
   updateDevoir(id: number, data: Partial<CreateDevoirPayload>) {

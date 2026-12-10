@@ -12,7 +12,9 @@ import {
   cilPeople, cilXCircle, cilClock,
   cilList, cilSpeedometer,
 } from '@coreui/icons'
+import Select from 'react-select'
 import { useNavigate } from 'react-router-dom'
+import useAnneeAcademiqueDevoirs from './hooks/useAnneeAcademiqueDevoirs'
 import devoirsService from '@/services/devoirs.service'
 import { FRONTEND_ROUTES } from '@/constants'
 import type { Devoir } from '@/types/devoirs.types'
@@ -34,26 +36,40 @@ const DevoirsDashboard: React.FC = () => {
   const navigate = useNavigate()
   const [devoirs, setDevoirs]   = useState<Devoir[]>([])
   const [loading, setLoading]   = useState(true)
+  const { anneeSelectionnee, setAnneeSelectionnee, options: anneeOptions } = useAnneeAcademiqueDevoirs()
 
   useEffect(() => {
-    devoirsService.getDevoirs({ per_page: 5 })
-      .then((res: any) => setDevoirs(res.data?.data ?? []))
+    setLoading(true)
+    const params: Record<string, any> = { per_page: 5 }
+    if (anneeSelectionnee) params.annee_academique_id = anneeSelectionnee
+    devoirsService.getDevoirs(params)
+      .then((res: any) => setDevoirs(Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])))
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [])
+  }, [anneeSelectionnee])
 
-  const soumis   = devoirs.filter(d => d.statut === 'soumis').length
-  const valides  = devoirs.filter(d => d.statut === 'valide').length
+  const soumis    = devoirs.filter(d => d.statut === 'soumis').length
+  const valides   = devoirs.filter(d => d.statut === 'valide').length
   const planifies = devoirs.filter(d => d.statut === 'planifie').length
-  const enCours  = devoirs.filter(d => d.statut === 'en_cours').length
+  const enCours   = devoirs.filter(d => d.statut === 'en_cours').length
 
   return (
     <>
       <CRow>
         <CCol xs={12}>
           <CCard className="mb-4">
-            <CCardHeader>
+            <CCardHeader className="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <strong>Tableau de bord - CAP Devoirs</strong>
+              <div style={{ minWidth: 220 }}>
+                <Select
+                  options={anneeOptions}
+                  value={anneeOptions.find(o => o.value === anneeSelectionnee) ?? anneeOptions[0]}
+                  onChange={o => setAnneeSelectionnee(o?.value ?? null)}
+                  placeholder="Année académique"
+                  isSearchable={false}
+                  styles={{ control: (b) => ({ ...b, minHeight: 32, fontSize: 13 }) }}
+                />
+              </div>
             </CCardHeader>
             <CCardBody>
               <p className="text-medium-emphasis">

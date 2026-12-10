@@ -27,7 +27,7 @@ const DevoirDetail: React.FC = () => {
   useEffect(() => {
     if (!id) return
     devoirsService.getDevoir(Number(id))
-      .then((res: any) => setDevoir(res.data?.data ?? null))
+      .then((res: any) => setDevoir(res?.data ?? null))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [id])
@@ -61,8 +61,8 @@ const DevoirDetail: React.FC = () => {
                     <tbody>
                       <tr><td className="fw-semibold" style={{ width: 150 }}>Type</td><td>{devoir.type === 'surveille' ? 'Surveillé' : 'Non surveillé'}</td></tr>
                       <tr><td className="fw-semibold">Nature</td><td>{devoir.nature}</td></tr>
-                      <tr><td className="fw-semibold">Matière</td><td>{devoir.matiere?.libelle ?? '—'}</td></tr>
-                      <tr><td className="fw-semibold">Enseignant</td><td>{devoir.enseignant?.nom ?? '—'}</td></tr>
+                      <tr><td className="fw-semibold">Matière</td><td>{devoir.matiere?.libelle ?? (devoir.matiere?.id ? `Matière #${devoir.matiere.id}` : '—')}</td></tr>
+                      <tr><td className="fw-semibold">Enseignant</td><td>{devoir.enseignant?.nom ?? (devoir.enseignant?.id ? `Enseignant #${devoir.enseignant.id}` : '—')}</td></tr>
                       {devoir.date && <tr><td className="fw-semibold">Date</td><td>{devoir.date} {devoir.heure_debut ?? ''} {devoir.duree_minutes ? `(${devoir.duree_minutes} min)` : ''}</td></tr>}
                       {devoir.date_limite && <tr><td className="fw-semibold">Date limite</td><td>{devoir.date_limite}</td></tr>}
                     </tbody>

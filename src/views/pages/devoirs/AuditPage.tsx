@@ -13,7 +13,7 @@ const AuditPage: React.FC = () => {
 
   useEffect(() => {
     devoirsService.getAudit()
-      .then((res: any) => setLignes(res.data?.data ?? []))
+      .then((res: any) => setLignes(Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])

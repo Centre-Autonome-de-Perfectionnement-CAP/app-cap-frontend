@@ -16,7 +16,6 @@ const getDevoirsNavigation = (role: string | null) => {
   const isRespDiv = role === 'chef-division' || role === 'responsable-division'
   const isAdmin   = role === 'admin'
 
-  // ── Section commune : toujours visible ──────────────────────────────────
   const nav: any[] = [
     { component: CNavTitle, name: 'CAP Devoirs' },
     {
@@ -33,7 +32,7 @@ const getDevoirsNavigation = (role: string | null) => {
     },
   ]
 
-  // ── Section Enseignant (professeur ou admin) ─────────────────────────────
+  // Enseignant
   if (isProf || isAdmin) {
     nav.push(
       { component: CNavTitle, name: 'Mes devoirs' },
@@ -58,7 +57,7 @@ const getDevoirsNavigation = (role: string | null) => {
     )
   }
 
-  // ── Section Responsable Division (ou admin) ──────────────────────────────
+  // Responsable Division
   if (isRespDiv || isAdmin) {
     nav.push(
       { component: CNavTitle, name: 'Division' },
@@ -76,14 +75,14 @@ const getDevoirsNavigation = (role: string | null) => {
       },
       {
         component: CNavItem,
-        name: 'Tableau de bord',
+        name: 'Indicateurs',
         to: '/devoirs/kpi',
         icon: <CIcon icon={cilTask} customClassName="nav-icon" />,
       },
     )
   }
 
-  // ── Section Administration (admin uniquement) ────────────────────────────
+  // Admin
   if (isAdmin) {
     nav.push(
       { component: CNavTitle, name: 'Administration' },

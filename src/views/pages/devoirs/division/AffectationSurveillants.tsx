@@ -24,7 +24,7 @@ const AffectationSurveillants: React.FC = () => {
 
   useEffect(() => {
     devoirsService.getSurveillantsDisponibles(devoirId)
-      .then((res: any) => setDisponibles(res.data?.data ?? []))
+      .then((res: any) => setDisponibles(Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])))
       .catch((err: any) => showError('Chargement impossible', friendlyError(err)))
       .finally(() => setLoading(false))
   }, [devoirId])

@@ -14,7 +14,7 @@ const CalendrierDivision: React.FC = () => {
           du: info.startStr.slice(0, 10),
           au: info.endStr.slice(0, 10),
         })
-        success((res.data?.data ?? []).map((e: any) => ({
+        success((Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])).map((e: any) => ({
           id: String(e.id),
           title: e.intitule,
           start: `${e.date}T${e.heure_debut ?? '00:00'}`,

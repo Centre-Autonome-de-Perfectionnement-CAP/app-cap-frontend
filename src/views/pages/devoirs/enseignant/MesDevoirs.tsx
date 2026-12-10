@@ -8,9 +8,11 @@ import {
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilPlus } from '@coreui/icons'
+import Select from 'react-select'
 import { useNavigate } from 'react-router-dom'
 import { useToast } from '@/contexts'
 import devoirsService from '@/services/devoirs.service'
+import useAnneeAcademiqueDevoirs from '../hooks/useAnneeAcademiqueDevoirs'
 import type { Devoir } from '@/types/devoirs.types'
 import { FRONTEND_ROUTES } from '@/constants'
 
@@ -25,33 +27,42 @@ const MesDevoirs: React.FC = () => {
   const [onglet, setOnglet]   = useState(0)
   const [devoirs, setDevoirs] = useState<Devoir[]>([])
   const [loading, setLoading] = useState(true)
+  const { anneeSelectionnee, setAnneeSelectionnee, options: anneeOptions } = useAnneeAcademiqueDevoirs()
 
   useEffect(() => {
     setLoading(true)
     const params: Record<string, any> = {}
     if (onglet === 0) params.statut = 'brouillon,soumis,valide,planifie,en_cours'
     if (onglet === 1) params.statut = 'termine,cloture,annule,rejete'
+    if (anneeSelectionnee) params.annee_academique_id = anneeSelectionnee
     devoirsService.getDevoirs(params)
-      .then((res: any) => setDevoirs(res.data?.data ?? []))
+      .then((res: any) => setDevoirs(Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])))
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [onglet])
+  }, [onglet, anneeSelectionnee])
 
   return (
     <>
       <CRow>
         <CCol xs={12}>
           <CCard className="mb-4">
-            <CCardHeader className="d-flex justify-content-between align-items-center">
+            <CCardHeader className="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <strong>Mes devoirs</strong>
-              <CButton
-                color="primary"
-                size="sm"
-                onClick={() => navigate(FRONTEND_ROUTES.DEVOIRS.NOUVEAU)}
-              >
-                <CIcon icon={cilPlus} className="me-1" />
-                Nouveau devoir
-              </CButton>
+              <div className="d-flex align-items-center gap-2">
+                <div style={{ minWidth: 220 }}>
+                  <Select
+                    options={anneeOptions}
+                    value={anneeOptions.find(o => o.value === anneeSelectionnee) ?? anneeOptions[0]}
+                    onChange={o => setAnneeSelectionnee(o?.value ?? null)}
+                    placeholder="Année académique"
+                    isSearchable={false}
+                    styles={{ control: (b) => ({ ...b, minHeight: 32, fontSize: 13 }) }}
+                  />
+                </div>
+                <CButton color="primary" size="sm" onClick={() => navigate(FRONTEND_ROUTES.DEVOIRS.NOUVEAU)}>
+                  <CIcon icon={cilPlus} className="me-1" />Nouveau devoir
+                </CButton>
+              </div>
             </CCardHeader>
             <CCardBody>
               <CNav variant="tabs" className="mb-3">

@@ -25,7 +25,7 @@ const CalendrierPage: React.FC = () => {
           du: info.startStr.slice(0, 10),
           au: info.endStr.slice(0, 10),
         })
-        success((res.data?.data ?? []).map((e: any) => ({
+        success((Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])).map((e: any) => ({
           id: String(e.id),
           title: e.title,
           start: e.start,

@@ -8,9 +8,11 @@ import {
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilArrowLeft, cilArrowRight, cilCheckCircle } from '@coreui/icons'
+import Select from 'react-select'
 import { showError, showSuccess, friendlyError } from '@/components/common/ActionResult'
 import coursService from '@/services/cours.service'
 import devoirsService from '@/services/devoirs.service'
+import useAnneeAcademiqueDevoirs from '../hooks/useAnneeAcademiqueDevoirs'
 import { useAuth } from '@/contexts'
 import type { ResultatControle, CreneauPropose } from '@/types/devoirs.types'
 import { FRONTEND_ROUTES } from '@/constants'
@@ -21,6 +23,7 @@ const NouveauDevoir: React.FC = () => {
   const { id }   = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { userId, role } = useAuth()
+  const { anneeSelectionnee: anneeDefaut, options: anneeOptions } = useAnneeAcademiqueDevoirs()
 
   const [etape, setEtape]           = useState(0)
   const devoirIdRef                 = useRef<number | null>(id ? Number(id) : null)
@@ -32,7 +35,12 @@ const NouveauDevoir: React.FC = () => {
 
   const [classes, setClasses]   = useState<any[]>([])
   const [matieres, setMatieres] = useState<any[]>([])
+  const [anneeId, setAnneeId]   = useState<number | null>(null)
 
+  // Initialiser l'année académique avec la courante par défaut
+  useEffect(() => {
+    if (anneeDefaut && !anneeId) setAnneeId(anneeDefaut)
+  }, [anneeDefaut])
   const [intitule, setIntitule]   = useState('')
   const [type, setType]           = useState<'surveille' | 'non_surveille'>('surveille')
   const [nature, setNature]       = useState('devoir')
@@ -46,8 +54,20 @@ const NouveauDevoir: React.FC = () => {
   const [dateLimite, setDL]       = useState('')
 
   useEffect(() => {
+    // Charger les classes de l'année académique active
+    // L'API cours/class-groups retourne le champ `name` complet :
+    // "Prépa Génie Civil - 1 (A) [Cohorte 1, 2]" avec academic_year_id
     coursService.getClassGroups()
-      .then((data: any) => setClasses(Array.isArray(data) ? data : []))
+      .then((data: any) => {
+        const list = Array.isArray(data) ? data : []
+        setClasses(list)
+        // Déduire l'année académique la plus récente
+        if (list.length > 0) {
+          const maxYear = list.reduce((max: any, c: any) =>
+            (c.academic_year_id ?? 0) > (max.academic_year_id ?? 0) ? c : max, list[0])
+          setAnneeId(maxYear.academic_year_id ?? null)
+        }
+      })
       .catch(() => {})
 
     if (role === 'professeur' && userId) {
@@ -92,11 +112,18 @@ const NouveauDevoir: React.FC = () => {
       // Étape 0 : créer le brouillon si pas encore fait
       let currentId = devoirIdRef.current
       if (!currentId && etape === 0) {
-        const res: any = await devoirsService.createDraft({ intitule: intitule.trim(), type, nature })
+        const res: any = await devoirsService.createDraft({
+          intitule: intitule.trim(),
+          type,
+          nature,
+          enseignant_id: role === 'professeur' ? userId : null,
+        })
         currentId = res?.data?.id ?? res?.id ?? null
         if (!currentId) { setErreur('Impossible de créer le brouillon.'); return }
         devoirIdRef.current = currentId
         setDevoirIdState(currentId)
+        // Sauvegarder l'année académique déduite des classes sélectionnées
+        if (anneeId) devoirsService.saveBloc(currentId, 'rattachement', { annee_academique_id: anneeId }).catch(() => {})
       }
 
       // Auto-save silencieux (non bloquant)
@@ -121,22 +148,40 @@ const NouveauDevoir: React.FC = () => {
 
   const handleSoumettre = async () => {
     if (!devoirIdRef.current) return
+
+    // Vérifier que les données essentielles sont présentes
+    if (!selectedClasses.length) {
+      setErreur('Veuillez sélectionner au moins une classe (étape Rattachement).')
+      setEtape(1); return
+    }
+    if (type === 'surveille' && (!date || !heureDebut || !duree)) {
+      setErreur('Veuillez renseigner la date, l\'heure et la durée (étape Calendrier).')
+      setEtape(2); return
+    }
+    if (type === 'non_surveille' && (!dateOuverture || !dateLimite)) {
+      setErreur('Veuillez renseigner la date d\'ouverture et la date limite (étape Calendrier).')
+      setEtape(2); return
+    }
+
     setSubmitting(true)
     try {
       const res: any = await devoirsService.soumettre(devoirIdRef.current)
       if (res.data?.controles?.valide === false) {
         setControles(res.data.controles)
-        setErreur('Des conflits ont été détectés. Choisissez un créneau alternatif.')
+        setErreur(null) // Les blocages s'affichent via controles
+        setEtape(2) // Revenir au Calendrier pour choisir un autre créneau
       } else {
         await showSuccess('Devoir soumis', 'Le devoir a été transmis au Responsable Division.')
         navigate(FRONTEND_ROUTES.DEVOIRS.DETAIL(devoirIdRef.current))
       }
     } catch (e: any) {
-      if (e?.response?.data?.controles) {
-        setControles(e.response.data.controles)
-        setErreur(e.response.data.message ?? 'Des conflits ont été détectés.')
+      const data = e?.response?.data
+      if (data?.controles) {
+        setControles(data.controles)
+        setErreur(null)
+        setEtape(2)
       } else {
-        await showError('Erreur', friendlyError(e))
+        setErreur(friendlyError(e))
       }
     } finally { setSubmitting(false) }
   }
@@ -221,6 +266,16 @@ const NouveauDevoir: React.FC = () => {
 
                 {etape === 1 && (
                   <CRow className="g-3">
+                    <CCol xs={12}>
+                      <CFormLabel>Année académique</CFormLabel>
+                      <Select
+                        options={anneeOptions.filter(o => o.value !== null)}
+                        value={anneeOptions.find(o => o.value === anneeId) ?? null}
+                        onChange={o => setAnneeId(o?.value ?? null)}
+                        placeholder="Sélectionner l'année académique"
+                        styles={{ control: (b) => ({ ...b, fontSize: 14 }) }}
+                      />
+                    </CCol>
                     <CCol xs={12} md={6}>
                       <CFormLabel>Matière</CFormLabel>
                       <CFormSelect value={matiereId} onChange={e => setMatiereId(Number(e.target.value) || '')}>
@@ -233,7 +288,12 @@ const NouveauDevoir: React.FC = () => {
                       <select multiple className="form-select" size={Math.min(8, Math.max(4, classes.length))}
                         value={selectedClasses.map(String)}
                         onChange={e => setSC(Array.from(e.target.selectedOptions, o => Number(o.value)))}>
-                        {classes.map((c: any) => <option key={c.id} value={c.id}>{c.group_name ?? c.name ?? `Classe #${c.id}`}</option>)}
+                        {classes.map((c: any) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name ?? `${c.group_name} - Niveau ${c.study_level}`}
+                            {c.academic_year ? ` [${c.academic_year}]` : ''}
+                          </option>
+                        ))}
                       </select>
                       {selectedClasses.length > 0 && <small className="text-success">{selectedClasses.length} classe(s)</small>}
                     </CCol>

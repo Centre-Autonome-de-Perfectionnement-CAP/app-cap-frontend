@@ -9,6 +9,8 @@ import {
 } from '@coreui/react'
 import { showError, showSuccess, friendlyError } from '@/components/common/ActionResult'
 import ConfirmModal from '@/components/modals/ConfirmModal'
+import Select from 'react-select'
+import useAnneeAcademiqueDevoirs from '../hooks/useAnneeAcademiqueDevoirs'
 import devoirsService from '@/services/devoirs.service'
 import type { Devoir } from '@/types/devoirs.types'
 
@@ -20,16 +22,19 @@ const AValider: React.FC = () => {
   const [motif, setMotif]           = useState('')
   const [confirmLot, setConfirmLot] = useState(false)
   const [busy, setBusy]             = useState(false)
+  const { anneeSelectionnee, setAnneeSelectionnee, options: anneeOptions } = useAnneeAcademiqueDevoirs()
 
   const charger = () => {
     setLoading(true)
-    devoirsService.getFileAValider()
-      .then((res: any) => setFile(res.data?.data ?? []))
+    const params: Record<string, any> = {}
+    if (anneeSelectionnee) params.annee_academique_id = anneeSelectionnee
+    devoirsService.getFileAValider(params)
+      .then((res: any) => setFile(Array.isArray(res?.data) ? res.data : (res?.data?.data ?? [])))
       .catch((err: any) => showError('Chargement impossible', friendlyError(err)))
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { charger() }, [])
+  useEffect(() => { charger() }, [anneeSelectionnee])
 
   const accepter = async (id: number) => {
     try {
@@ -71,13 +76,25 @@ const AValider: React.FC = () => {
       <CRow>
         <CCol xs={12}>
           <CCard className="mb-4">
-            <CCardHeader className="d-flex justify-content-between align-items-center">
+            <CCardHeader className="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <strong>Devoirs à valider</strong>
-              {selected.length > 0 && (
-                <CButton color="success" size="sm" disabled={busy} onClick={() => setConfirmLot(true)}>
-                  Valider la sélection ({selected.length})
-                </CButton>
-              )}
+              <div className="d-flex align-items-center gap-2">
+                <div style={{ minWidth: 220 }}>
+                  <Select
+                    options={anneeOptions}
+                    value={anneeOptions.find(o => o.value === anneeSelectionnee) ?? anneeOptions[0]}
+                    onChange={o => setAnneeSelectionnee(o?.value ?? null)}
+                    placeholder="Année académique"
+                    isSearchable={false}
+                    styles={{ control: (b) => ({ ...b, minHeight: 32, fontSize: 13 }) }}
+                  />
+                </div>
+                {selected.length > 0 && (
+                  <CButton color="success" size="sm" disabled={busy} onClick={() => setConfirmLot(true)}>
+                    Valider la sélection ({selected.length})
+                  </CButton>
+                )}
+              </div>
             </CCardHeader>
             <CCardBody>
               {loading ? (

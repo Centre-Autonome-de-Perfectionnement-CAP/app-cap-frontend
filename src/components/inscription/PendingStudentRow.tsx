@@ -10,7 +10,7 @@ import {
   CTooltip,
 } from '@coreui/react'
 import { CIcon } from '@coreui/icons-react'
-import { cilCheckCircle, cilXCircle, cilPencil, cilTransfer, cilSend, cilTrash } from '@coreui/icons'
+import { cilCheckCircle, cilXCircle, cilPencil, cilTransfer, cilSend, cilTrash, cilLockUnlocked } from '@coreui/icons'
 import Select from 'react-select'
 import type { PendingStudentData } from '../../types/inscription.types'
 import RenamePieceModal from './RenamePieceModal'
@@ -38,6 +38,8 @@ interface PendingStudentRowProps {
   onTransferWave?: (student: PendingStudentData) => void
   /** Renvoyer la fiche de confirmation (email + WhatsApp) au candidat. */
   onResendFiche?: (student: PendingStudentData) => void
+  /** Autoriser / révoquer le complément de dossier hors période. */
+  onToggleComplementAuthorization?: (student: PendingStudentData) => void
   /** Supprimer définitivement le dossier. */
   onDelete?: (student: PendingStudentData) => void
 }
@@ -61,6 +63,7 @@ const PendingStudentRow: React.FC<PendingStudentRowProps> = ({
   onRenamePiece,
   onTransferWave,
   onResendFiche,
+  onToggleComplementAuthorization,
   onDelete,
 }) => {
   const getStatusColor = (status: string) => {
@@ -152,7 +155,7 @@ const PendingStudentRow: React.FC<PendingStudentRowProps> = ({
             )}
           </div>
           {/* Ligne 2 : actions - toujours visibles */}
-          {(onTransferWave || onResendFiche || onDelete) && (
+          {(onTransferWave || onResendFiche || onToggleComplementAuthorization || onDelete) && (
             <div className="mt-1 d-flex flex-wrap gap-1">
               {onResendFiche && (
                 <CButton
@@ -179,6 +182,28 @@ const PendingStudentRow: React.FC<PendingStudentRowProps> = ({
                 <CIcon icon={cilTransfer} size="sm" />
                 Changer de vague
               </CButton>
+              )}
+              {onToggleComplementAuthorization && (
+                <CTooltip
+                  content={
+                    student.complement_authorized
+                      ? 'Autorisation active — cliquez pour la révoquer'
+                      : 'Autoriser ce candidat à compléter son dossier hors période'
+                  }
+                  placement="top"
+                >
+                  <CButton
+                    size="sm"
+                    color={student.complement_authorized ? 'success' : 'secondary'}
+                    variant="outline"
+                    className="py-0 px-2 d-flex align-items-center gap-1"
+                    style={{ fontSize: '0.72rem', fontWeight: 600 }}
+                    onClick={() => onToggleComplementAuthorization(student)}
+                  >
+                    <CIcon icon={cilLockUnlocked} size="sm" />
+                    {student.complement_authorized ? 'Complément autorisé ✓' : 'Autoriser complément'}
+                  </CButton>
+                </CTooltip>
               )}
               {onDelete && (
                 <CButton

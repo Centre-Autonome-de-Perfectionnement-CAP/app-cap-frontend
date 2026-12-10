@@ -58,6 +58,8 @@ const PendingStudents: React.FC = () => {
     renamePiece,
     transferWave,
     deleteStudent,
+    authorizeComplement,
+    revokeComplement,
   } = usePendingStudentsData()
 
   const [editedData, setEditedData] = useState<PendingStudentData[]>(pendingStudents)
@@ -456,8 +458,7 @@ const PendingStudents: React.FC = () => {
   }, [])
 
   // Suppression définitive : dossier, pièces et fiche de confirmation.
-  const handleDelete = useCallback(async (student: PendingStudentData): Promise<void> => {
-    const name = [student.first_name, student.last_name].filter(Boolean).join(' ') || 'ce candidat'
+  const handleDelete = useCallback(async (student: PendingStudentData): Promise<void> => {    const name = [student.first_name, student.last_name].filter(Boolean).join(' ') || 'ce candidat'
     const confirm = await Swal.fire({
       icon: 'warning',
       title: 'Supprimer définitivement ce dossier ?',
@@ -478,6 +479,39 @@ const PendingStudents: React.FC = () => {
       Swal.fire({ icon: 'error', title: 'Suppression impossible', text: friendlyError(e) })
     }
   }, [deleteStudent])
+
+  // Autoriser / révoquer le complément de dossier hors période.
+  const handleToggleComplementAuthorization = useCallback(async (student: PendingStudentData): Promise<void> => {
+    const name = [student.first_name, student.last_name].filter(Boolean).join(' ') || 'ce candidat'
+    const isAuthorized = student.complement_authorized
+
+    const confirm = await Swal.fire({
+      icon: isAuthorized ? 'warning' : 'question',
+      title: isAuthorized ? 'Révoquer l\'autorisation ?' : 'Autoriser le complément ?',
+      text: isAuthorized
+        ? `L'autorisation de ${name} (${student.tracking_code}) sera révoquée avant qu'il l'utilise.`
+        : `${name} (${student.tracking_code}) pourra compléter son dossier même hors période. L'autorisation est à usage unique.`,
+      showCancelButton: true,
+      confirmButtonText: isAuthorized ? 'Révoquer' : 'Autoriser',
+      confirmButtonColor: isAuthorized ? '#e55353' : '#2eb85c',
+      cancelButtonText: 'Annuler',
+    })
+    if (!confirm.isConfirmed) return
+
+    try {
+      if (isAuthorized) {
+        await revokeComplement(student.id)
+        setEditedData(prev => prev.map(s => s.id === student.id ? { ...s, complement_authorized: false } : s))
+        Swal.fire({ icon: 'success', title: 'Autorisation révoquée', timer: 2000, showConfirmButton: false })
+      } else {
+        await authorizeComplement(student.id)
+        setEditedData(prev => prev.map(s => s.id === student.id ? { ...s, complement_authorized: true } : s))
+        Swal.fire({ icon: 'success', title: 'Autorisation accordée', text: `${name} peut maintenant compléter son dossier.`, timer: 2500, showConfirmButton: false })
+      }
+    } catch (e) {
+      Swal.fire({ icon: 'error', title: 'Erreur', text: friendlyError(e) })
+    }
+  }, [authorizeComplement, revokeComplement])
 
   return (
     <CCard className="mb-4 shadow-sm">
@@ -528,6 +562,7 @@ const PendingStudents: React.FC = () => {
               onRenamePiece={renamePiece}
               onTransferWave={(student) => setTransferModalStudent(student)}
               onResendFiche={handleResendFiche}
+              onToggleComplementAuthorization={handleToggleComplementAuthorization}
               onDelete={handleDelete}
             />
             {totalPages > 1 && (

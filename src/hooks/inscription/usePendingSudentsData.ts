@@ -347,6 +347,27 @@ const usePendingStudentsData = () => {
     setTotalStudents(total => Math.max(0, total - 1));
   };
 
+  /**
+   * Autorise un candidat à compléter son dossier hors période (flag à usage unique).
+   * Met à jour localement complement_authorized.
+   */
+  const authorizeComplement = async (studentId: number): Promise<void> => {
+    await InscriptionService.authorizeComplement(studentId);
+    setPendingStudents(prev =>
+      prev.map(s => s.id === studentId ? { ...s, complement_authorized: true } : s)
+    );
+  };
+
+  /**
+   * Révoque l'autorisation avant qu'elle soit utilisée.
+   */
+  const revokeComplement = async (studentId: number): Promise<void> => {
+    await InscriptionService.revokeComplement(studentId);
+    setPendingStudents(prev =>
+      prev.map(s => s.id === studentId ? { ...s, complement_authorized: false } : s)
+    );
+  };
+
   return {
     academicYears,
     pendingStudents,
@@ -378,6 +399,8 @@ const usePendingStudentsData = () => {
     renamePiece,
     transferWave,
     deleteStudent,
+    authorizeComplement,
+    revokeComplement,
   };
 };
 

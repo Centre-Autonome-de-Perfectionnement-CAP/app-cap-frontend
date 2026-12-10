@@ -385,6 +385,14 @@ class InscriptionService {
   resendConfirmationFiche = async (id: number | string): Promise<{ message?: string }> =>
     HttpService.post(`${INSCRIPTION_ROUTES.PENDING_STUDENTS}/${id}/renvoyer-fiche`, {})
 
+  /** Autorise un candidat à compléter son dossier hors période (usage unique). */
+  authorizeComplement = async (id: number | string): Promise<{ message?: string }> =>
+    HttpService.patch(`${INSCRIPTION_ROUTES.PENDING_STUDENTS}/${id}/authorize-complement`, {})
+
+  /** Révoque l'autorisation de compléter avant qu'elle soit utilisée. */
+  revokeComplement = async (id: number | string): Promise<{ message?: string }> =>
+    HttpService.patch(`${INSCRIPTION_ROUTES.PENDING_STUDENTS}/${id}/revoke-complement`, {})
+
   transferWave = async (id: number | string, toWave: number, reason?: string) => {
     return await HttpService.patch(`${INSCRIPTION_ROUTES.PENDING_STUDENTS}/${id}/transfer-wave`, {
       to_wave: toWave,

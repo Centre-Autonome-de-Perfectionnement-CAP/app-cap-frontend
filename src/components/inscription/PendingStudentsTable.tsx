@@ -36,6 +36,7 @@ interface PendingStudentsTableProps {
   onRenamePiece: (studentId: number, pieceKey: string, customName: string) => Promise<void | { success: boolean }>;
   onTransferWave?: (student: PendingStudentData) => void;
   onResendFiche?: (student: PendingStudentData) => void;
+  onToggleComplementAuthorization?: (student: PendingStudentData) => void;
   onDelete?: (student: PendingStudentData) => void;
 }
 
@@ -58,6 +59,7 @@ const PendingStudentsTable: React.FC<PendingStudentsTableProps> = ({
   onRenamePiece,
   onTransferWave,
   onResendFiche,
+  onToggleComplementAuthorization,
   onDelete,
 }) => {
   if (students.length === 0) {
@@ -131,6 +133,7 @@ const PendingStudentsTable: React.FC<PendingStudentsTableProps> = ({
             onRenamePiece={onRenamePiece}
             onTransferWave={onTransferWave}
             onResendFiche={onResendFiche}
+            onToggleComplementAuthorization={onToggleComplementAuthorization}
             onDelete={onDelete}
           />
         ))}

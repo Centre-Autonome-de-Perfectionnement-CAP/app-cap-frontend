@@ -35,7 +35,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
           source: "build/*"
-          target: "/var/www/laravel-app/current/public/app-cap-frontend"
+          target: "/var/www/laravel-app/shared/public/app-cap-frontend"
           strip_components: 1
           rm: true
 
@@ -47,6 +47,8 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
           script: |
-            REAL=$(readlink -f /var/www/laravel-app/current/public/app-cap-frontend)
-            echo "✅ Déployé dans : $REAL"
-            ls -lh $REAL/assets/index-*.js | head -3
+            echo "✅ Déployé dans : /var/www/laravel-app/shared/public/app-cap-frontend"
+            ls -lh /var/www/laravel-app/shared/public/app-cap-frontend/assets/index-*.js | head -3
+            echo "--- Release courante ---"
+            CURRENT=$(readlink -f /var/www/laravel-app/current/public/app-cap-frontend 2>/dev/null || echo "symlink absent")
+            echo "$CURRENT"

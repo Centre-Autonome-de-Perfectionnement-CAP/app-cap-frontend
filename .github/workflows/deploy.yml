@@ -36,7 +36,7 @@ jobs:
 
       - name: 📤 Upload build files via rsync
         run: |
-          rsync -avz --delete \
+          rsync -avz --delete --checksum \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             build/ \
             ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/laravel-app/shared/public/app-cap-frontend/

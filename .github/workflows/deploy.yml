@@ -37,7 +37,7 @@ jobs:
           script_stop: true
           script: |
             set -e
-            mkdir -p /var/www/laravel-app/shared/public/app-cap-frontend
+            mkdir -p /var/www/laravel-app/current/public/app-cap-frontend
             echo "✅ Dossier cible prêt"
 
       - name: 📤 Upload build files
@@ -48,7 +48,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
           source: "build/*"
-          target: "/var/www/laravel-app/shared/public/app-cap-frontend"
+          target: "/var/www/laravel-app/current/public/app-cap-frontend"
           strip_components: 1
           rm: true
 
@@ -60,5 +60,5 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
           script: |
-            echo "✅ app-cap-frontend déployé dans shared/public/app-cap-frontend"
-            ls -la /var/www/laravel-app/shared/public/app-cap-frontend/ | head -10
+            echo "✅ app-cap-frontend déployé dans current/public/app-cap-frontend"
+            ls -la /var/www/laravel-app/current/public/app-cap-frontend/ | head -10

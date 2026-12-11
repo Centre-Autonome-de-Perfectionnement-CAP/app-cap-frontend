@@ -27,19 +27,6 @@ jobs:
         env:
           NODE_ENV: production
 
-      - name: 🚀 Deploy build to backend public/
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: 22
-          script_stop: true
-          script: |
-            set -e
-            mkdir -p /var/www/laravel-app/current/public/app-cap-frontend
-            echo "✅ Dossier cible prêt"
-
       - name: 📤 Upload build files
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -60,5 +47,6 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
           script: |
-            echo "✅ app-cap-frontend déployé dans current/public/app-cap-frontend"
-            ls -la /var/www/laravel-app/current/public/app-cap-frontend/ | head -10
+            REAL=$(readlink -f /var/www/laravel-app/current/public/app-cap-frontend)
+            echo "✅ Déployé dans : $REAL"
+            ls -lh $REAL/assets/index-*.js | head -3

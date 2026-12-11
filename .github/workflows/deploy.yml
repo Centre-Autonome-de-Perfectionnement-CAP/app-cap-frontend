@@ -27,28 +27,22 @@ jobs:
         env:
           NODE_ENV: production
 
-      - name: 📤 Upload build files
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: 22
-          source: "build/*"
-          target: "/var/www/laravel-app/shared/public/app-cap-frontend"
-          strip_components: 1
-          rm: true
+      - name: 🔑 Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+
+      - name: 📤 Upload build files via rsync
+        run: |
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            build/ \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/laravel-app/shared/public/app-cap-frontend/
 
       - name: ✅ Post-deploy verification
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: 22
-          script: |
-            echo "✅ Déployé dans : /var/www/laravel-app/shared/public/app-cap-frontend"
-            ls -lh /var/www/laravel-app/shared/public/app-cap-frontend/assets/index-*.js | head -3
-            echo "--- Release courante ---"
-            CURRENT=$(readlink -f /var/www/laravel-app/current/public/app-cap-frontend 2>/dev/null || echo "symlink absent")
-            echo "$CURRENT"
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "ls -lh /var/www/laravel-app/shared/public/app-cap-frontend/assets/index-*.js | head -3"

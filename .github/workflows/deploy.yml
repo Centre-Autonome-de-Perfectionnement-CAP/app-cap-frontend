@@ -25,23 +25,21 @@ jobs:
       - name: 🔨 Build production
         run: npx vite build --mode production
 
-      - name: 🔑 Setup SSH key
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+      - name: 🔑 Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      # Upload dans shared/public/app-cap-frontend/ (servi via symlink sous /app-cap-frontend/)
+      - name: 🌐 Add VPS to known hosts
+        run: ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
       - name: 📤 Upload vers shared/public/app-cap-frontend
         run: |
           rsync -avz --delete --checksum \
-            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             build/ \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/laravel-app/shared/public/app-cap-frontend/
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/var/www/laravel-app/shared/public/app-cap-frontend/
 
       - name: ✅ Vérification post-déploiement
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
-            "ls -lh /var/www/laravel-app/shared/public/app-cap-frontend/assets/index-*.js | head -3"
+          ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
+            "ls /var/www/laravel-app/shared/public/app-cap-frontend/assets/index-*.js | tail -1"

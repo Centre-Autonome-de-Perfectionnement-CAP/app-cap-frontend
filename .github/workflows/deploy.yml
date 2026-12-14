@@ -35,7 +35,7 @@ jobs:
 
       - name: 📤 Upload vers shared/public/app-cap-frontend
         run: |
-          rsync -rltz --delete --checksum --no-owner --no-group \
+          rsync -rlz --delete --checksum --no-owner --no-group --omit-dir-times \
             build/ \
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/var/www/laravel-app/shared/public/app-cap-frontend/
 

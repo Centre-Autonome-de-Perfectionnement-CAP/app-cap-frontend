@@ -20,12 +20,10 @@ jobs:
           node-version: '20'
 
       - name: 📦 Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: 🔨 Build production
-        run: npx vite build
-        env:
-          NODE_ENV: production
+        run: npx vite build --mode production
 
       - name: 🔑 Setup SSH key
         run: |
@@ -34,14 +32,15 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-      - name: 📤 Upload build files via rsync
+      # Upload dans shared/public/app-cap-frontend/ (servi via symlink sous /app-cap-frontend/)
+      - name: 📤 Upload vers shared/public/app-cap-frontend
         run: |
           rsync -avz --delete --checksum \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             build/ \
             ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/laravel-app/shared/public/app-cap-frontend/
 
-      - name: ✅ Post-deploy verification
+      - name: ✅ Vérification post-déploiement
         run: |
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
             ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \

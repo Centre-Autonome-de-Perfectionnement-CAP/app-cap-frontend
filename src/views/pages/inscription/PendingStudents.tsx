@@ -8,6 +8,7 @@ import {
   ValidatedStudentsModal,
   TransferWaveModal,
 } from '../../../components/inscription'
+import TransferAcademicYearModal from '../../../components/inscription/TransferAcademicYearModal'
 import { Pagination, LoadingSpinner } from '../../../components/common'
 import usePendingStudentsData from '../../../hooks/inscription/usePendingSudentsData'
 import { useDebounce } from '../../../hooks/common'
@@ -58,6 +59,7 @@ const PendingStudents: React.FC = () => {
     renamePiece,
     transferWave,
     deleteStudent,
+    transferAcademicYear,
     authorizeComplement,
     revokeComplement,
   } = usePendingStudentsData()
@@ -67,6 +69,7 @@ const PendingStudents: React.FC = () => {
   const [selectedStudents, setSelectedStudents] = useState<number[]>([])
   const [showValidatedStudentsModal, setShowValidatedStudentsModal] = useState(false)
   const [transferModalStudent, setTransferModalStudent] = useState<PendingStudentData | null>(null)
+  const [transferYearModalStudent, setTransferYearModalStudent] = useState<PendingStudentData | null>(null)
 
   const debouncedSearchQuery = useDebounce(localSearchQuery, 300)
 
@@ -435,6 +438,28 @@ const PendingStudents: React.FC = () => {
     [transferWave]
   )
 
+  const handleTransferAcademicYear = useCallback(
+    async (studentId: number, toAcademicYearId: number, reason: string): Promise<void> => {
+      const result = await transferAcademicYear(studentId, toAcademicYearId, reason)
+      if (result.success) {
+        setEditedData(prev => prev.map(s => s.id === studentId ? { ...s, academic_year_id: toAcademicYearId } : s))
+        Swal.fire({
+          icon: 'success',
+          title: 'Année académique mise à jour',
+          text: 'Le dossier a bien été déplacé vers la nouvelle année académique.',
+          timer: 2500,
+          showConfirmButton: false,
+        })
+      } else {
+        const errMsg = result.error
+          ? (typeof result.error === 'string' ? result.error : (result.error as any)?.message)
+          : "Erreur lors du transfert d'année académique."
+        Swal.fire({ icon: 'error', title: 'Erreur', text: errMsg })
+      }
+    },
+    [transferAcademicYear]
+  )
+
   // Candidats qui n'ont pas reçu leur fiche de confirmation (email arrivé sans
   // le PDF) : nouvelle fiche par email et WhatsApp, message adapté.
   const handleResendFiche = useCallback(async (student: PendingStudentData): Promise<void> => {
@@ -561,6 +586,7 @@ const PendingStudents: React.FC = () => {
               onLevelChange={handleLevelChange}
               onRenamePiece={renamePiece}
               onTransferWave={(student) => setTransferModalStudent(student)}
+              onTransferAcademicYear={(student) => setTransferYearModalStudent(student)}
               onResendFiche={handleResendFiche}
               onToggleComplementAuthorization={handleToggleComplementAuthorization}
               onDelete={handleDelete}
@@ -587,6 +613,13 @@ const PendingStudents: React.FC = () => {
         onClose={() => setTransferModalStudent(null)}
         student={transferModalStudent}
         onTransfer={handleTransferWave}
+      />
+
+      <TransferAcademicYearModal
+        visible={!!transferYearModalStudent}
+        onClose={() => setTransferYearModalStudent(null)}
+        student={transferYearModalStudent}
+        onTransfer={handleTransferAcademicYear}
       />
     </CCard>
   )

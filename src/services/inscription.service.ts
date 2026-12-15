@@ -400,6 +400,14 @@ class InscriptionService {
     })
   }
 
+  /** Transfère un dossier vers une autre année académique. */
+  transferAcademicYear = async (id: number | string, toAcademicYearId: number, reason?: string) => {
+    return await HttpService.patch(`${INSCRIPTION_ROUTES.PENDING_STUDENTS}/${id}/transfer-academic-year`, {
+      to_academic_year_id: toAcademicYearId,
+      reason,
+    })
+  }
+
   /**
    * Soumet des documents pour un étudiant en attente
    */

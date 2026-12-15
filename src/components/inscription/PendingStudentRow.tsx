@@ -36,6 +36,8 @@ interface PendingStudentRowProps {
   onLevelChange: (studentId: number, level: string) => void
   onRenamePiece: (studentId: number, pieceKey: string, customName: string) => Promise<void | { success: boolean }>
   onTransferWave?: (student: PendingStudentData) => void
+  /** Changer l'année académique du dossier. */
+  onTransferAcademicYear?: (student: PendingStudentData) => void
   /** Renvoyer la fiche de confirmation (email + WhatsApp) au candidat. */
   onResendFiche?: (student: PendingStudentData) => void
   /** Autoriser / révoquer le complément de dossier hors période. */
@@ -62,6 +64,7 @@ const PendingStudentRow: React.FC<PendingStudentRowProps> = ({
   onLevelChange,
   onRenamePiece,
   onTransferWave,
+  onTransferAcademicYear,
   onResendFiche,
   onToggleComplementAuthorization,
   onDelete,
@@ -182,6 +185,20 @@ const PendingStudentRow: React.FC<PendingStudentRowProps> = ({
                 <CIcon icon={cilTransfer} size="sm" />
                 Changer de vague
               </CButton>
+              )}
+              {onTransferAcademicYear && (
+                <CButton
+                  size="sm"
+                  color="primary"
+                  variant="outline"
+                  className="py-0 px-2 d-flex align-items-center gap-1"
+                  style={{ fontSize: '0.72rem', fontWeight: 600 }}
+                  onClick={() => onTransferAcademicYear(student)}
+                  title="Déplacer ce dossier vers une autre année académique"
+                >
+                  <CIcon icon={cilTransfer} size="sm" />
+                  Changer d&apos;année
+                </CButton>
               )}
               {onToggleComplementAuthorization && (
                 <CTooltip

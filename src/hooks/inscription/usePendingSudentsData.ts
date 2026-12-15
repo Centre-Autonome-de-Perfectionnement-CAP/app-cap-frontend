@@ -347,6 +347,29 @@ const usePendingStudentsData = () => {
     setTotalStudents(total => Math.max(0, total - 1));
   };
 
+  /** Transfère un dossier vers une autre année académique. */
+  const transferAcademicYear = async (studentId: number, toAcademicYearId: number, reason: string): Promise<FunctionResult> => {
+    try {
+      const response = await InscriptionService.transferAcademicYear(studentId, toAcademicYearId, reason);
+      const updated = (response as any)?.data;
+      setPendingStudents(prev =>
+        prev.map(student => {
+          if (student.id !== studentId) return student;
+          return {
+            ...student,
+            academic_year_id: toAcademicYearId,
+            initial_wave: updated?.initial_wave ?? student.initial_wave,
+            transfer_history: updated?.transfer_history ?? student.transfer_history,
+          };
+        })
+      );
+      return { success: true };
+    } catch (error: any) {
+      console.error("Erreur lors du transfert d'année académique:", error);
+      return { success: false, error: error?.response?.data?.message || error?.message || String(error) };
+    }
+  };
+
   /**
    * Autorise un candidat à compléter son dossier hors période (flag à usage unique).
    * Met à jour localement complement_authorized.
@@ -399,6 +422,7 @@ const usePendingStudentsData = () => {
     renamePiece,
     transferWave,
     deleteStudent,
+    transferAcademicYear,
     authorizeComplement,
     revokeComplement,
   };

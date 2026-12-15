@@ -63,7 +63,7 @@ const TransferAcademicYearModal: React.FC<TransferAcademicYearModalProps> = ({
 
   const currentYearLabel =
     academicYears.find((y) => y.id === student.academic_year_id)?.libelle ??
-    String(student.academic_year_id ?? '-')
+    (student.academic_year_id ? `Année #${student.academic_year_id}` : '-')
 
   const handleTransfer = async () => {
     if (!targetYearId) {

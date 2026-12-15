@@ -169,6 +169,8 @@ export interface PendingStudentData {
   last_student_update_at?: string | null;
   student_update_summary?: Record<string, { old: any; new: any }> | null;
   complement_authorized?: boolean;
+  academic_year_id?: number;
+  tracking_code?: string;
 }
 
 // Period (période d'inscription)

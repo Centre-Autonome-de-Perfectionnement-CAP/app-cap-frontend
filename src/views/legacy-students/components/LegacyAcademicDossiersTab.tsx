@@ -237,7 +237,7 @@ export const LegacyAcademicDossiersTab: React.FC<Props> = ({
                           {student.department ? (
                             <span className="small fw-semibold text-secondary">{student.department.name}</span>
                           ) : (
-                            <span className="text-muted small">—</span>
+                            <span className="text-muted small">-</span>
                           )}
                         </div>
                       </CTableDataCell>

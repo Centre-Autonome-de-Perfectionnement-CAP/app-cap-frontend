@@ -23,7 +23,7 @@ const EMPTY_RECORD: Omit<AcademicRecord, "id"> = { academic_year: "", level: "",
 const DECISION_OPTIONS = [{ value: "", label: "- Décision -" }, { value: "pass", label: "Admis(e)" }, { value: "fail", label: "Ajourné(e)" }, { value: "repeat", label: "Redouble" }, { value: "excluded", label: "Exclu(e)" }]
 const MENTION_OPTIONS = [{ value: "", label: "- Mention -" }, { value: "Passable", label: "Passable" }, { value: "Assez Bien", label: "Assez Bien" }, { value: "Bien", label: "Bien" }, { value: "Très Bien", label: "Très Bien" }, { value: "Excellent", label: "Excellent" }]
 
-function getDecisionLabel(val?: string | null) { return DECISION_OPTIONS.find((d) => d.value === val)?.label ?? val ?? "—" }
+function getDecisionLabel(val?: string | null) { return DECISION_OPTIONS.find((d) => d.value === val)?.label ?? val ?? "-" }
 function getDecisionColor(val?: string | null) { switch (val) { case "pass": return "success"; case "fail": return "warning"; case "repeat": return "danger"; case "excluded": return "dark"; default: return "secondary" } }
 function calcAverage(courses: AcademicCourse[]) { const tc = courses.reduce((s, c) => s + (Number(c.coefficient) || 1), 0); if (!tc) return 0; return Math.round((courses.reduce((s, c) => s + (Number(c.grade) || 0) * (Number(c.coefficient) || 1), 0) / tc) * 100) / 100 }
 function calcObtained(courses: AcademicCourse[]) { return courses.reduce((s, c) => s + (Number(c.grade) >= 10 ? Number(c.credits) : 0), 0) }
@@ -100,13 +100,13 @@ const RecordForm: React.FC<RecordFormProps> = ({ initial, onSave, onCancel, savi
                       <CTableDataCell><CFormInput size="sm" value={c.professor ?? ""} onChange={(e) => updateCourse(i, "professor", e.target.value)} /></CTableDataCell>
                       <CTableDataCell>
                         <CFormSelect size="sm" value={c.semester ?? ""} onChange={(e) => updateCourse(i, "semester", e.target.value)}>
-                          <option value="">—</option><option value="S1">S1</option><option value="S2">S2</option>
+                          <option value="">-</option><option value="S1">S1</option><option value="S2">S2</option>
                         </CFormSelect>
                       </CTableDataCell>
                       <CTableDataCell><CFormInput size="sm" type="number" min="0" value={c.credits} onChange={(e) => updateCourse(i, "credits", parseInt(e.target.value) || 0)} /></CTableDataCell>
                       <CTableDataCell><CFormInput size="sm" type="number" min="0" value={c.coefficient} onChange={(e) => updateCourse(i, "coefficient", parseInt(e.target.value) || 1)} /></CTableDataCell>
                       <CTableDataCell><CFormInput size="sm" type="number" min="0" max="20" step="0.25" value={c.grade} onChange={(e) => updateCourse(i, "grade", parseFloat(e.target.value) || 0)} style={{ color: Number(c.grade) < 10 ? "crimson" : "green", fontWeight: 600 }} /></CTableDataCell>
-                      <CTableDataCell><CFormInput size="sm" type="number" min="0" max="20" step="0.25" value={c.retake_grade ?? ""} placeholder="—" onChange={(e) => updateCourse(i, "retake_grade", e.target.value ? parseFloat(e.target.value) : null)} /></CTableDataCell>
+                      <CTableDataCell><CFormInput size="sm" type="number" min="0" max="20" step="0.25" value={c.retake_grade ?? ""} placeholder="-" onChange={(e) => updateCourse(i, "retake_grade", e.target.value ? parseFloat(e.target.value) : null)} /></CTableDataCell>
                       <CTableDataCell><CButton size="sm" color="danger" variant="ghost" onClick={() => removeCourse(i)} type="button"><CIcon icon={cilTrash} /></CButton></CTableDataCell>
                     </CTableRow>
                   ))}
@@ -234,22 +234,22 @@ const LegacyStudentAcademicModal: React.FC<Props> = ({ student, onClose }) => {
                     {records.map((r) => (
                       <CTableRow key={r.id}>
                         <CTableDataCell className="fw-semibold text-nowrap">{r.academic_year}</CTableDataCell>
-                        <CTableDataCell className="small">{r.level || "—"}</CTableDataCell>
+                        <CTableDataCell className="small">{r.level || "-"}</CTableDataCell>
                         <CTableDataCell>
                           {r.general_average != null ? (
                             <span className={`fw-bold ${Number(r.general_average) >= 10 ? "text-success" : "text-danger"}`}>
                               {Number(r.general_average).toFixed(2)} /20
                             </span>
-                          ) : "—"}
+                          ) : "-"}
                         </CTableDataCell>
-                        <CTableDataCell className="small">{r.obtained_credits ?? "—"} / {r.total_credits ?? "—"}</CTableDataCell>
+                        <CTableDataCell className="small">{r.obtained_credits ?? "-"} / {r.total_credits ?? "-"}</CTableDataCell>
                         <CTableDataCell>
-                          {r.decision ? <CBadge color={getDecisionColor(r.decision)}>{getDecisionLabel(r.decision)}</CBadge> : "—"}
+                          {r.decision ? <CBadge color={getDecisionColor(r.decision)}>{getDecisionLabel(r.decision)}</CBadge> : "-"}
                         </CTableDataCell>
-                        <CTableDataCell className="small">{r.mention || "—"}</CTableDataCell>
+                        <CTableDataCell className="small">{r.mention || "-"}</CTableDataCell>
                         <CTableDataCell className="text-center small">{r.courses?.length ?? 0}</CTableDataCell>
                         <CTableDataCell className="small">
-                          {r.thesis_title ? `✓ ${r.thesis_grade != null ? `${r.thesis_grade}/20` : ""}${r.quitus_accorded ? " · Quitus ✓" : ""}` : "—"}
+                          {r.thesis_title ? `✓ ${r.thesis_grade != null ? `${r.thesis_grade}/20` : ""}${r.quitus_accorded ? " · Quitus ✓" : ""}` : "-"}
                         </CTableDataCell>
                         <CTableDataCell>
                           <div className="d-flex gap-1">

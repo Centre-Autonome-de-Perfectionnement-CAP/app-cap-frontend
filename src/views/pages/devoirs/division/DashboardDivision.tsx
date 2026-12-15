@@ -26,7 +26,7 @@ const DashboardDivision: React.FC = () => {
       <CRow>
         <CCol xs={12}>
           <CCard className="mb-4">
-            <CCardHeader><strong>Tableau de bord — 30 derniers jours</strong></CCardHeader>
+            <CCardHeader><strong>Tableau de bord - 30 derniers jours</strong></CCardHeader>
             <CCardBody>
               <p className="text-medium-emphasis">Indicateurs de suivi de la division</p>
             </CCardBody>
@@ -50,7 +50,7 @@ const DashboardDivision: React.FC = () => {
           <CWidgetStatsF className="mb-3" color="success" icon={<CIcon icon={cilTask} height={24} />} title="Taux dépôt NSV" value={`${data.non_surveille.taux_depot}%`} />
         </CCol>
         <CCol sm={6} lg={2}>
-          <CWidgetStatsF className="mb-3" color="secondary" icon={<CIcon icon={cilClock} height={24} />} title="Délai validation" value={data.delai_moyen_heures ? `${data.delai_moyen_heures}h` : '—'} />
+          <CWidgetStatsF className="mb-3" color="secondary" icon={<CIcon icon={cilClock} height={24} />} title="Délai validation" value={data.delai_moyen_heures ? `${data.delai_moyen_heures}h` : '-'} />
         </CCol>
       </CRow>
     </>

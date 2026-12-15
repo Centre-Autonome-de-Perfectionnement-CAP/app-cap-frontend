@@ -257,9 +257,9 @@ const CourseAttendance = () => {
                                   <a href={`tel:${s.phone}`} style={{ color: '#0d6efd', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                                     <CIcon icon={cilPhone} size="sm" />{s.phone}
                                   </a>
-                                ) : '—'}
+                                ) : '-'}
                               </CTableDataCell>
-                              <CTableDataCell>{s.heure || '—'}</CTableDataCell>
+                              <CTableDataCell>{s.heure || '-'}</CTableDataCell>
                               <CTableDataCell className="text-center">
                                 <StatusBadge status={s.status} onTime={s.on_time ?? true} />
                               </CTableDataCell>

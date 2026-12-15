@@ -63,7 +63,7 @@ const formatDate = (date?: string) =>
     ? new Date(date).toLocaleDateString('fr-FR', {
         day: '2-digit', month: 'short', year: 'numeric',
       })
-    : '—'
+    : '-'
 
 const formatAmount = (amount: number) =>
   new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA'
@@ -382,8 +382,8 @@ const ProfessorContratsList = () => {
                           )}
                           
                         </td>
-                        <td>{contrat.academic_year?.academic_year ?? contrat.academicYear?.academic_year ?? '—'}</td>
-                        <td>{contrat.cycle?.name ?? '—'}</td>
+                        <td>{contrat.academic_year?.academic_year ?? contrat.academicYear?.academic_year ?? '-'}</td>
+                        <td>{contrat.cycle?.name ?? '-'}</td>
                         <td>{formatAmount(contrat.amount)}</td>
                         <td>{formatDate(contrat.start_date)}</td>
                         <td>

@@ -361,7 +361,7 @@ const ContratFormFields: React.FC<{
                       />
                     </div>
                     <div style={{ padding: '8px 6px', fontSize: 12, fontWeight: 600, color: total ? '#059669' : '#d1d5db', textAlign: 'right' }}>
-                      {total !== null ? `${Number(total).toLocaleString('fr-FR')} F` : '—'}
+                      {total !== null ? `${Number(total).toLocaleString('fr-FR')} F` : '-'}
                     </div>
                     <div style={{ padding: '4px', display: 'flex', justifyContent: 'center' }}>
                       <button

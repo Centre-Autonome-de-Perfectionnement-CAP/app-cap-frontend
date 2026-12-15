@@ -64,7 +64,7 @@ const formatDate = (date?: string) =>
     ? new Date(date).toLocaleDateString('fr-FR', {
         day: '2-digit', month: 'long', year: 'numeric',
       })
-    : '—';
+    : '-';
 
 const formatAmount = (amount: number) =>
   new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
@@ -763,12 +763,12 @@ const ProfessorContratDetail = () => {
                   <table className="table table-sm table-borderless">
                     <tbody>
                       <tr><th>Numéro</th><td>N° {contrat.contrat_number}</td></tr>
-                      <tr><th>Année</th><td>{(contrat as any).academic_year?.academic_year ?? '—'}</td></tr>
-                      <tr><th>Cycle</th><td>{(contrat as any).cycle?.name ?? '—'}</td></tr>
-                      <tr><th>Division</th><td>{contrat.division ?? '—'}</td></tr>
+                      <tr><th>Année</th><td>{(contrat as any).academic_year?.academic_year ?? '-'}</td></tr>
+                      <tr><th>Cycle</th><td>{(contrat as any).cycle?.name ?? '-'}</td></tr>
+                      <tr><th>Division</th><td>{contrat.division ?? '-'}</td></tr>
                       <tr>
                         <th>Regroupement</th>
-                        <td>{contrat.regroupement === '1' ? 'I' : contrat.regroupement === '2' ? 'II' : '—'}</td>
+                        <td>{contrat.regroupement === '1' ? 'I' : contrat.regroupement === '2' ? 'II' : '-'}</td>
                       </tr>
                       <tr><th>Début</th><td>{formatDate(contrat.start_date)}</td></tr>
                       <tr><th>Fin</th><td>{formatDate(contrat.end_date)}</td></tr>
@@ -791,15 +791,15 @@ const ProfessorContratDetail = () => {
                     <table className="table table-sm table-borderless">
                       <tbody>
                         <tr><th>Nom complet</th><td>{contrat.professor.full_name}</td></tr>
-                        <tr><th>Email</th><td>{contrat.professor.email ?? '—'}</td></tr>
-                        <tr><th>Téléphone</th><td>{contrat.professor.phone ?? '—'}</td></tr>
-                        <tr><th>Nationalité</th><td>{contrat.professor.nationality ?? '—'}</td></tr>
-                        <tr><th>Profession</th><td>{contrat.professor.profession ?? '—'}</td></tr>
-                        <tr><th>Ville</th><td>{contrat.professor.city ?? '—'}</td></tr>
-                        <tr><th>N° IFU</th><td>{contrat.professor.ifu_number ?? '—'}</td></tr>
+                        <tr><th>Email</th><td>{contrat.professor.email ?? '-'}</td></tr>
+                        <tr><th>Téléphone</th><td>{contrat.professor.phone ?? '-'}</td></tr>
+                        <tr><th>Nationalité</th><td>{contrat.professor.nationality ?? '-'}</td></tr>
+                        <tr><th>Profession</th><td>{contrat.professor.profession ?? '-'}</td></tr>
+                        <tr><th>Ville</th><td>{contrat.professor.city ?? '-'}</td></tr>
+                        <tr><th>N° IFU</th><td>{contrat.professor.ifu_number ?? '-'}</td></tr>
                         <tr>
                           <th>N° RIB / Banque</th>
-                          <td>{contrat.professor.rib_number ? `${contrat.professor.rib_number} - ${contrat.professor.bank ?? ''}` : '—'}</td>
+                          <td>{contrat.professor.rib_number ? `${contrat.professor.rib_number} - ${contrat.professor.bank ?? ''}` : '-'}</td>
                         </tr>
                       </tbody>
                     </table>

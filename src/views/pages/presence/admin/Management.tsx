@@ -209,13 +209,13 @@ const Management = () => {
                               <a href={`tel:${s.phone}`} style={{ color: '#0d6efd', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13px' }}>
                                 <CIcon icon={cilPhone} size="sm" />{s.phone}
                               </a>
-                            ) : <span className="text-muted">—</span>}
+                            ) : <span className="text-muted">-</span>}
                           </CTableDataCell>
                           <CTableDataCell style={{ fontSize: '13px' }}>{s.matiere}</CTableDataCell>
                           <CTableDataCell style={{ fontSize: '13px' }}>{s.date}</CTableDataCell>
                           <CTableDataCell>
                             {s.heure ? <span style={{ fontSize: '12px', color: '#475569' }}>{s.heure}</span>
-                                     : <span className="text-muted">—</span>}
+                                     : <span className="text-muted">-</span>}
                           </CTableDataCell>
                           <CTableDataCell className="text-center">
                             <StatusBadge status={s.status} onTime={s.on_time ?? true} />

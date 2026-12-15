@@ -70,7 +70,7 @@ const DirectionStatBar = ({ stats, loading = false }: Props) => (
           <div style={{
             fontSize: '2rem', fontWeight: 800, color: def.color, lineHeight: 1,
           }}>
-            {loading ? '—' : (stats?.[def.key] ?? 0)}
+            {loading ? '-' : (stats?.[def.key] ?? 0)}
           </div>
         </div>
       </CCol>

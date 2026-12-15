@@ -109,7 +109,7 @@ const Typography = () => {
           <p>
             Traditional heading elements are designed to work best in the meat of your page content.
             When you need a heading to stand out, consider using a <strong>display heading</strong>
-            —a larger, slightly more opinionated heading style.
+            -a larger, slightly more opinionated heading style.
           </p>
           <div className="bd-example bd-example-type">
             <table className="table">
@@ -145,7 +145,7 @@ const Typography = () => {
           <p>
             Traditional heading elements are designed to work best in the meat of your page content.
             When you need a heading to stand out, consider using a <strong>display heading</strong>
-            —a larger, slightly more opinionated heading style.
+            -a larger, slightly more opinionated heading style.
           </p>
           <div className="bd-example">
             <p>

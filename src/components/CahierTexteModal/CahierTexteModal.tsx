@@ -498,7 +498,7 @@ const CahierTexteModal: React.FC<CahierTexteModalProps> = ({ visible, onClose, p
                         <span className="text-muted"> / {entry.students_absent} abs.</span>
                       )}
                     </span>
-                  ) : '—'}
+                  ) : '-'}
                 </CTableDataCell>
                 <CTableDataCell>
                   <CBadge color={st.color}>{st.label}</CBadge>
@@ -583,20 +583,20 @@ const CahierTexteModal: React.FC<CahierTexteModalProps> = ({ visible, onClose, p
         <div className="program-info-bar d-flex flex-wrap gap-3 align-items-center mb-4 p-3 bg-light rounded border">
           <div>
             <small className="text-muted d-block">Unité d'enseignement</small>
-            <span className="fw-semibold">{program.teaching_unit_name || '—'}</span>
+            <span className="fw-semibold">{program.teaching_unit_name || '-'}</span>
           </div>
           <div className="vr" />
           <div>
             <small className="text-muted d-block">Enseignant</small>
             <span className="fw-semibold">
               <CIcon icon={cilUser} size="sm" className="me-1 text-muted" />
-              {program.professor_name || '—'}
+              {program.professor_name || '-'}
             </span>
           </div>
           <div className="vr" />
           <div>
             <small className="text-muted d-block">Semestre</small>
-            <span className="fw-semibold">{program.semester || '—'}</span>
+            <span className="fw-semibold">{program.semester || '-'}</span>
           </div>
           <div className="vr" />
           <div>

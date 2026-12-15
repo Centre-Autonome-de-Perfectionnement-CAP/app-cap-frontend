@@ -46,7 +46,7 @@ const formatAmount = (amount: number) =>
   new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF', maximumFractionDigits: 0 }).format(amount)
 
 const formatDate = (d?: string) =>
-  d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'
+  d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'
 
 // ─── Composant fichier ────────────────────────────────────────────────────────
 
@@ -250,7 +250,7 @@ const MesFactures: React.FC = () => {
                       {/* Année / Cycle */}
                       <CTableDataCell>
                         <div style={{ fontSize: 13, color: '#4a5568' }}>
-                          {entry.academic_year ?? '—'}
+                          {entry.academic_year ?? '-'}
                         </div>
                         {entry.cycle && (
                           <div style={{ fontSize: 12, color: '#a0aec0' }}>{entry.cycle}</div>

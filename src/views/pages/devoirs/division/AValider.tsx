@@ -125,8 +125,8 @@ const AValider: React.FC = () => {
                             onChange={e => setSelected(s => e.target.checked ? [...s, d.id] : s.filter(x => x !== d.id))} />
                         </CTableDataCell>
                         <CTableDataCell><small>{d.intitule}</small></CTableDataCell>
-                        <CTableDataCell><small>{d.matiere?.libelle ?? '—'}</small></CTableDataCell>
-                        <CTableDataCell><small>{d.date ?? '—'} {d.heure_debut ?? ''}</small></CTableDataCell>
+                        <CTableDataCell><small>{d.matiere?.libelle ?? '-'}</small></CTableDataCell>
+                        <CTableDataCell><small>{d.date ?? '-'} {d.heure_debut ?? ''}</small></CTableDataCell>
                         <CTableDataCell>
                           <CBadge color="light" textColor="dark" size="sm">{d.classes?.length ?? 0} classe(s)</CBadge>
                         </CTableDataCell>

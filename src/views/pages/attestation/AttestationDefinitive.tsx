@@ -18,7 +18,7 @@ const AttestationDefinitive = () => (
         header: 'Cycle',
         render: (s: EligibleStudent) => (
           <CBadge color="primary" shape="rounded-pill" style={{ fontSize: '0.72rem' }}>
-            {(s as any).cycle || '—'}
+            {(s as any).cycle || '-'}
           </CBadge>
         ),
       },

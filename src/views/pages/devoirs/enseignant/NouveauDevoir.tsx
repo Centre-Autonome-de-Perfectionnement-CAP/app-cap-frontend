@@ -225,7 +225,7 @@ const NouveauDevoir: React.FC = () => {
                       <div className="d-flex flex-wrap gap-2 mt-1">
                         {controles.creneaux.map((c, i) => (
                           <CButton key={i} color="success" variant="outline" size="sm" onClick={() => appliquerCreneau(c)}>
-                            {c.date} à {c.heure_debut}{c.salle ? ` — ${c.salle}` : ''}
+                            {c.date} à {c.heure_debut}{c.salle ? ` - ${c.salle}` : ''}
                           </CButton>
                         ))}
                       </div>
@@ -279,7 +279,7 @@ const NouveauDevoir: React.FC = () => {
                     <CCol xs={12} md={6}>
                       <CFormLabel>Matière</CFormLabel>
                       <CFormSelect value={matiereId} onChange={e => setMatiereId(Number(e.target.value) || '')}>
-                        <option value="">— Choisir une matière —</option>
+                        <option value="">- Choisir une matière -</option>
                         {matieres.map((m: any) => <option key={m.id} value={m.id}>{m.name ?? m.label ?? `Matière #${m.id}`}</option>)}
                       </CFormSelect>
                     </CCol>

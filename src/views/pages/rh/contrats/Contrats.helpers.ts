@@ -4,7 +4,7 @@ import type { Contrat } from '@/types/rh.types'
 import type { FilterState } from './Contrats.types'
 
 export const formatDate = (d?: string) => {
-  if (!d) return '—';
+  if (!d) return '-';
   const [y, m, day] = d.substring(0, 10).split('-');
   return `${day}/${m}/${y}`;
 };

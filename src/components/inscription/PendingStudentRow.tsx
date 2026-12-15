@@ -204,7 +204,7 @@ const PendingStudentRow: React.FC<PendingStudentRowProps> = ({
                 <CTooltip
                   content={
                     student.complement_authorized
-                      ? 'Autorisation active — cliquez pour la révoquer'
+                      ? 'Autorisation active - cliquez pour la révoquer'
                       : 'Autoriser ce candidat à compléter son dossier hors période'
                   }
                   placement="top"

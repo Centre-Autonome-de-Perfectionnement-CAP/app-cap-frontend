@@ -75,7 +75,7 @@ const JourJ: React.FC = () => {
     try {
       await devoirsService.ouvrir(devoirId)
       setPhase('emarger')
-      setMsg({ color: 'success', text: 'Devoir ouvert — heure enregistrée.' })
+      setMsg({ color: 'success', text: 'Devoir ouvert - heure enregistrée.' })
     } catch { setMsg({ color: 'danger', text: "Impossible d'ouvrir le devoir." }) }
   }
 
@@ -87,7 +87,7 @@ const JourJ: React.FC = () => {
     const payload = Object.entries(pointages).map(([appId, statut]) => ({ apprenant_id: Number(appId), statut }))
     if (!online) {
       addToQueue({ client_uuid: crypto.randomUUID(), type: 'emargement', devoir_id: devoirId, pointages: payload })
-      setMsg({ color: 'warning', text: 'Hors ligne — émargement en file d\'attente.' })
+      setMsg({ color: 'warning', text: 'Hors ligne - émargement en file d\'attente.' })
       setPhase('incidents')
       return
     }
@@ -111,7 +111,7 @@ const JourJ: React.FC = () => {
     const payload = { copies_ramassees: copies, observations: obsv }
     if (!online) {
       addToQueue({ client_uuid: crypto.randomUUID(), type: 'cloture', devoir_id: devoirId, ...payload })
-      setMsg({ color: 'warning', text: 'Hors ligne — clôture en file d\'attente.' })
+      setMsg({ color: 'warning', text: 'Hors ligne - clôture en file d\'attente.' })
       setPhase('pv')
       return
     }
@@ -155,7 +155,7 @@ const JourJ: React.FC = () => {
 
               {phase === 'emarger' && (
                 <>
-                  <p className="fw-semibold mb-3">Émargement — {apprenants.length} apprenants</p>
+                  <p className="fw-semibold mb-3">Émargement - {apprenants.length} apprenants</p>
                   <CTable small bordered>
                     <CTableHead>
                       <CTableRow>

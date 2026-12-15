@@ -33,7 +33,7 @@ export const EtudiantCell = ({ d, showDept = true }: { d: DocumentRequest; showD
       {isLegacyDemande(d) && <LegacyBadge status={d.legacy_declaration_status} />}
     </div>
     <small style={{ color: '#64748b', fontSize: '0.875rem', marginTop: 1, display: 'block', fontWeight: 500 }}>
-      {d.matricule || '—'}{showDept && d.department ? ` · ${d.department}` : ''}
+      {d.matricule || '-'}{showDept && d.department ? ` · ${d.department}` : ''}
     </small>
   </CTableDataCell>
 )
@@ -52,7 +52,7 @@ export const TypeCell = ({ d }: { d: DocumentRequest }) => (
 
 export const DateCell = ({ d }: { d: DocumentRequest }) => {
   const dateStr = d.submitted_at || d.created_at
-  if (!dateStr) return <CTableDataCell style={{ verticalAlign: 'middle' }}>—</CTableDataCell>
+  if (!dateStr) return <CTableDataCell style={{ verticalAlign: 'middle' }}>-</CTableDataCell>
 
   const dateObj = new Date(dateStr)
   const formattedDate = dateObj.toLocaleDateString('fr-FR', {
@@ -125,7 +125,7 @@ export const SignatureTypeCell = ({ d }: { d: DocumentRequest }) => (
       ? <CBadge color={d.signature_type === 'paraphe' ? 'primary' : 'success'} style={{ fontSize: '0.875rem', padding: '5px 8px' }}>
           {d.signature_type === 'paraphe' ? 'Paraphe' : 'Signature complète'}
         </CBadge>
-      : <span style={{ color: '#cbd5e1' }}>—</span>}
+      : <span style={{ color: '#cbd5e1' }}>-</span>}
   </CTableDataCell>
 )
 

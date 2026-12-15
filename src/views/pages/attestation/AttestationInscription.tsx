@@ -18,7 +18,7 @@ const AttestationInscription = () => (
         header: 'Année académique',
         render: (s: EligibleStudent) => (
           <span className="text-muted" style={{ fontSize: '0.82rem' }}>
-            {s.academic_year || '—'}
+            {s.academic_year || '-'}
           </span>
         ),
       },

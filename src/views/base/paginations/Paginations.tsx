@@ -19,7 +19,7 @@ const Paginations = () => {
           <CCardBody>
             <p className="text-body-secondary small">
               We use a large block of connected links for our pagination, making links hard to miss
-              and easily scalable—all while providing large hit areas. Pagination is built with list
+              and easily scalable-all while providing large hit areas. Pagination is built with list
               HTML elements so screen readers can announce the number of available links. Use a
               wrapping <code>&lt;nav&gt;</code> element to identify it as a navigation section to
               screen readers and other assistive technologies.

@@ -344,7 +344,7 @@ const Buttons = () => {
           </CCardHeader>
           <CCardBody>
             <p className="text-body-secondary small">
-              Create buttons that span the full width of a parent—by using utilities.
+              Create buttons that span the full width of a parent-by using utilities.
             </p>
             
               <div className="d-grid gap-2">

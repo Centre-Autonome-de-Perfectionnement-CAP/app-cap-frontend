@@ -204,7 +204,7 @@ const CourseElementProfessors: React.FC = () => {
                           </CBadge>
                         </CTableDataCell>
                         <CTableDataCell> {/* ← ajouté */}
-                          {(assignment as any).class_group?.name ?? '—'}
+                          {(assignment as any).class_group?.name ?? '-'}
                         </CTableDataCell>
                         <CTableDataCell>{assignment.professor?.full_name}</CTableDataCell>
                         <CTableDataCell>

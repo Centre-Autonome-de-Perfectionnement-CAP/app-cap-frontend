@@ -56,7 +56,7 @@ const AuditPage: React.FC = () => {
                           <small>{l.ressource}{l.ressource_id ? ` #${l.ressource_id}` : ''}</small>
                         </CTableDataCell>
                         <CTableDataCell>
-                          <small className="text-medium-emphasis">{l.motif ?? '—'}</small>
+                          <small className="text-medium-emphasis">{l.motif ?? '-'}</small>
                         </CTableDataCell>
                       </CTableRow>
                     ))}

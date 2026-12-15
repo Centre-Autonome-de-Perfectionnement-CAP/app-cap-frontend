@@ -149,9 +149,9 @@ const MonEmploiDuTemps: React.FC = () => {
                         key={idx}
                         className={`p-2 mb-1 rounded border-start border-4 border-${TYPE_COLORS[item.time_slot.type] || 'secondary'} bg-${TYPE_COLORS[item.time_slot.type] || 'secondary'} bg-opacity-10`}
                       >
-                        <div className="fw-semibold small">{item.course_element?.name || '—'}</div>
+                        <div className="fw-semibold small">{item.course_element?.name || '-'}</div>
                         <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                          {item.class_group?.group_name || '—'}
+                          {item.class_group?.group_name || '-'}
                         </div>
                         {item.room && (
                           <div className="text-muted" style={{ fontSize: '0.72rem' }}>
@@ -196,11 +196,11 @@ const MonEmploiDuTemps: React.FC = () => {
               <small className="text-muted">({item.time_slot.duration_in_hours}h)</small>
             </CTableDataCell>
             <CTableDataCell>
-              <strong>{item.course_element?.name || '—'}</strong>
+              <strong>{item.course_element?.name || '-'}</strong>
               <br />
               <small className="text-muted">{item.course_element?.code}</small>
             </CTableDataCell>
-            <CTableDataCell>{item.class_group?.group_name || '—'}</CTableDataCell>
+            <CTableDataCell>{item.class_group?.group_name || '-'}</CTableDataCell>
             <CTableDataCell>
               {item.room ? (
                 <>
@@ -208,7 +208,7 @@ const MonEmploiDuTemps: React.FC = () => {
                   <br />
                   <small className="text-muted">{item.room.building?.name} · {item.room.code}</small>
                 </>
-              ) : '—'}
+              ) : '-'}
             </CTableDataCell>
             <CTableDataCell>
               <CBadge color={TYPE_COLORS[item.time_slot.type] || 'secondary'}>

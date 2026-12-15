@@ -18,7 +18,7 @@ const AttestationPassage = () => (
         header: 'Passe en',
         render: (s: EligibleStudent) => (
           <span className="text-muted" style={{ fontSize: '0.82rem' }}>
-            {(s as any).next_level || '—'}
+            {(s as any).next_level || '-'}
           </span>
         ),
       },

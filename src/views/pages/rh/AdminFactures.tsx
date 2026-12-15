@@ -77,7 +77,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }
 
 const formatAmount = (a: number) => Number(a).toLocaleString('fr-FR') + ' FCFA'
 const formatDate   = (d?: string) => {
-  if (!d) return '—'
+  if (!d) return '-'
   const [y, m, day] = d.substring(0, 10).split('-')
   return `${day}/${m}/${y}`
 }
@@ -157,7 +157,7 @@ const AdminFactures: React.FC = () => {
           amount:         c.amount,
           academic_year:  c.academicYear?.academic_year ?? c.academic_year?.academic_year,
           cycle:          c.cycle?.name,
-          professor_name: c.professor?.full_name ?? '—',
+          professor_name: c.professor?.full_name ?? '-',
           professor_id:   c.professor?.id,
           factures,
           uploaded_at:    c.updated_at ?? '',
@@ -358,7 +358,7 @@ const AdminFactures: React.FC = () => {
 
                       {/* Année / Cycle */}
                       <td>
-                        <div style={{ fontSize: 13, color: '#4a5568' }}>{row.academic_year ?? '—'}</div>
+                        <div style={{ fontSize: 13, color: '#4a5568' }}>{row.academic_year ?? '-'}</div>
                         {row.cycle && (
                           <div style={{ fontSize: 12, color: '#a0aec0', marginTop: 2 }}>{row.cycle}</div>
                         )}

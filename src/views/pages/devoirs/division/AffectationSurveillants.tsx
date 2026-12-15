@@ -82,7 +82,7 @@ const AffectationSurveillants: React.FC = () => {
                                   ? { ...prev, [s.agent_id]: e.target.value }
                                   : Object.fromEntries(Object.entries(prev).filter(([k]) => Number(k) !== s.agent_id))
                               )}>
-                              <option value="">— Non sélectionné —</option>
+                              <option value="">- Non sélectionné -</option>
                               <option value="principal">Principal</option>
                               <option value="appui">Appui</option>
                             </CFormSelect>

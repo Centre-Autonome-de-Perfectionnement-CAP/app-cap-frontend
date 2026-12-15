@@ -102,7 +102,7 @@ const statusLabel = (status: TextbookEntry['status']) =>
   STATUS_CONFIG[status] ?? STATUS_CONFIG.draft
 
 const formatDate = (d: string | null) => {
-  if (!d) return '—'
+  if (!d) return '-'
   try {
     return new Date(d).toLocaleDateString('fr-FR', {
       day: '2-digit', month: 'long', year: 'numeric',
@@ -113,7 +113,7 @@ const formatDate = (d: string | null) => {
 }
 
 const formatTime = (t: string | null) => {
-  if (!t) return '—'
+  if (!t) return '-'
   return t.slice(0, 5)
 }
 
@@ -543,13 +543,13 @@ const ProfessorTextbookPage = () => {
                         </CTableDataCell>
 
                         <CTableDataCell className="text-nowrap">
-                          {entry.hours_taught != null ? `${entry.hours_taught}h` : '—'}
+                          {entry.hours_taught != null ? `${entry.hours_taught}h` : '-'}
                         </CTableDataCell>
 
                         <CTableDataCell className="text-nowrap">
                           {entry.students_present != null || entry.students_absent != null
                             ? `${entry.students_present ?? '?'} / ${entry.students_absent ?? '?'}`
-                            : '—'}
+                            : '-'}
                         </CTableDataCell>
 
                         <CTableDataCell>
@@ -655,7 +655,7 @@ const ProfessorTextbookPage = () => {
               <div>
                 <div className="text-muted small fw-semibold mb-1">Contenu couvert</div>
                 <div className="p-2 border rounded" style={{ whiteSpace: 'pre-wrap', minHeight: 60 }}>
-                  {detailEntry.content_covered || '—'}
+                  {detailEntry.content_covered || '-'}
                 </div>
               </div>
 
@@ -698,11 +698,11 @@ const ProfessorTextbookPage = () => {
                 <div className="d-flex gap-2 flex-wrap">
                   <span className="px-3 py-2 rounded small fw-semibold"
                     style={{ background: '#d1fae5', color: '#065f46', border: '1px solid #6ee7b7' }}>
-                    Présents : {detailEntry.students_present ?? '—'}
+                    Présents : {detailEntry.students_present ?? '-'}
                   </span>
                   <span className="px-3 py-2 rounded small fw-semibold"
                     style={{ background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5' }}>
-                    Absents : {detailEntry.students_absent ?? '—'}
+                    Absents : {detailEntry.students_absent ?? '-'}
                   </span>
                 </div>
               )}
@@ -718,7 +718,7 @@ const ProfessorTextbookPage = () => {
 
               {/* Audit */}
               <div className="d-flex gap-3 flex-wrap pt-1" style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                <span>Créé le : {detailEntry.created_at ?? '—'}</span>
+                <span>Créé le : {detailEntry.created_at ?? '-'}</span>
                 {detailEntry.published_at  && <span>Signé le : {detailEntry.published_at}</span>}
                 {detailEntry.validated_at  && <span>Validé le : {detailEntry.validated_at}</span>}
               </div>

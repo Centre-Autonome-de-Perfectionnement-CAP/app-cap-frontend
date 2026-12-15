@@ -186,10 +186,10 @@ const MesEntrees = () => {
                           <strong>{entry.session_title}</strong>
                         </CTableDataCell>
                         <CTableDataCell>
-                          {entry.course_element?.name || '—'}
+                          {entry.course_element?.name || '-'}
                         </CTableDataCell>
                         <CTableDataCell>
-                          {entry.class_group?.group_name || '—'}
+                          {entry.class_group?.group_name || '-'}
                         </CTableDataCell>
                         <CTableDataCell>{entry.hours_taught}h</CTableDataCell>
                         <CTableDataCell>{getStatusBadge(entry.status)}</CTableDataCell>

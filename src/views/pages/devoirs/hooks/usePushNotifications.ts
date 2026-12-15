@@ -1,4 +1,4 @@
-// Tâche 15 — Hook d'abonnement Web Push pour le module Devoirs (PWA-07)
+// Tâche 15 - Hook d'abonnement Web Push pour le module Devoirs (PWA-07)
 // Demande le consentement push, subscribe la VAPID key et envoie l'endpoint au serveur.
 
 import { useState, useEffect } from 'react'
@@ -41,7 +41,7 @@ export function usePushNotifications() {
         applicationServerKey: VAPID_PUBLIC_KEY ? urlBase64ToUint8Array(VAPID_PUBLIC_KEY) : undefined,
       } as PushSubscriptionOptionsInit)
 
-      // Envoyer la subscription au backend (tâche 08 — PushService)
+      // Envoyer la subscription au backend (tâche 08 - PushService)
       await HttpService.post('devoirs/push/subscribe', {
         endpoint: sub.endpoint,
         p256dh:   btoa(String.fromCharCode(...new Uint8Array(sub.getKey('p256dh') ?? new ArrayBuffer(0)))),

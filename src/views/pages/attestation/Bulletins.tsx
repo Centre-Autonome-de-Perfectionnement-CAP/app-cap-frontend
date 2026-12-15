@@ -301,7 +301,7 @@ const Bulletins = () => {
                           />
                         </CTableDataCell>
                         <CTableDataCell>
-                          <code style={{ fontSize: '0.8rem', color: '#6b7280' }}>{student.student_id || '—'}</code>
+                          <code style={{ fontSize: '0.8rem', color: '#6b7280' }}>{student.student_id || '-'}</code>
                         </CTableDataCell>
                         <CTableDataCell className="fw-semibold" style={{ color: '#111827' }}>
                           {student.last_name}
@@ -310,7 +310,7 @@ const Bulletins = () => {
                         <CTableDataCell className="text-muted">{student.department}</CTableDataCell>
                         <CTableDataCell>
                           <CBadge color="info" shape="rounded-pill" style={{ fontSize: '0.72rem' }}>
-                            {student.study_level || '—'}
+                            {student.study_level || '-'}
                           </CBadge>
                         </CTableDataCell>
                         <CTableDataCell style={{ textAlign: 'right' }}>

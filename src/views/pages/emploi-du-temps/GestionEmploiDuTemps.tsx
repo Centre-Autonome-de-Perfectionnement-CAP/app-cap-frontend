@@ -104,7 +104,7 @@ function calcDuration(start: string, end: string): string {
   const [sh, sm] = start.split(':').map(Number)
   const [eh, em] = end.split(':').map(Number)
   const totalMin = (eh * 60 + em) - (sh * 60 + sm)
-  if (totalMin <= 0) return '—'
+  if (totalMin <= 0) return '-'
   const h = Math.floor(totalMin / 60)
   const m = totalMin % 60
   return m > 0 ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
@@ -668,7 +668,7 @@ const GestionEmploiDuTemps: React.FC = () => {
                       <CTableDataCell>
                         <div className="fw-semibold">
                           <CIcon icon={cilBook} size="sm" className="me-1 text-primary" />
-                          {rec.program?.course_element?.name ?? '—'}
+                          {rec.program?.course_element?.name ?? '-'}
                         </div>
                         {rec.program?.course_element?.code && (
                           <small className="text-medium-emphasis">{rec.program.course_element.code}</small>
@@ -688,7 +688,7 @@ const GestionEmploiDuTemps: React.FC = () => {
                             <div className="fw-semibold">{rec.class_group.group_name}</div>
                             <small className="text-medium-emphasis">{rec.class_group.study_level}</small>
                           </>
-                        ) : '—'}
+                        ) : '-'}
                       </CTableDataCell>
 
                       {/* Jour & Horaire */}
@@ -710,7 +710,7 @@ const GestionEmploiDuTemps: React.FC = () => {
                             <div><CIcon icon={cilRoom} size="sm" className="me-1 text-secondary" />{rec.room.name}</div>
                             <small className="text-muted"><CIcon icon={cilBuilding} size="sm" className="me-1" />{rec.room.building?.name ?? ''}</small>
                           </>
-                        ) : '—'}
+                        ) : '-'}
                       </CTableDataCell>
 
                       {/* Récurrence */}

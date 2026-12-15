@@ -23,7 +23,7 @@ const formatCell = (value: any): React.ReactNode => {
     return <span style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: '0.88rem' }}>NULL</span>
   }
   if (value === '') {
-    return <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>—</span>
+    return <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>-</span>
   }
   if (typeof value === 'boolean' || value === 1 && typeof value === 'number' && (value === 0 || value === 1)) {
     // Si c'est un pur booléen

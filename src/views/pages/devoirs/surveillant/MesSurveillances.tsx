@@ -73,8 +73,8 @@ const MesSurveillances: React.FC = () => {
                     {devoirs.map(d => (
                       <CTableRow key={d.id}>
                         <CTableDataCell><small>{d.intitule}</small></CTableDataCell>
-                        <CTableDataCell><small>{d.date ?? '—'}</small></CTableDataCell>
-                        <CTableDataCell><small>{d.heure_debut ?? '—'}</small></CTableDataCell>
+                        <CTableDataCell><small>{d.date ?? '-'}</small></CTableDataCell>
+                        <CTableDataCell><small>{d.heure_debut ?? '-'}</small></CTableDataCell>
                         <CTableDataCell>
                           <CBadge color={d.statut === 'planifie' ? 'info' : d.statut === 'en_cours' ? 'primary' : 'secondary'} size="sm">
                             {d.statut}

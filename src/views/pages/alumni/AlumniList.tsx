@@ -206,7 +206,7 @@ const AlumniList = () => {
                             </CBadge>
                           </CTableDataCell>
                           <CTableDataCell>
-                            <small>{a.nom_entreprise || '—'}</small>
+                            <small>{a.nom_entreprise || '-'}</small>
                           </CTableDataCell>
                           <CTableDataCell onClick={e => e.stopPropagation()}>
                             <CButton

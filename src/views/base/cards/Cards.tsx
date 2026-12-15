@@ -191,7 +191,7 @@ const Cards = () => {
           <CCardBody>
             <p className="text-body-secondary small">
               Combine and match many content types to build the card you need, or throw everything
-              in there. Shown below are image styles, blocks, text styles, and a list group—all
+              in there. Shown below are image styles, blocks, text styles, and a list group-all
               wrapped in a fixed-width card.
             </p>
             
@@ -394,8 +394,8 @@ const Cards = () => {
           </CCardHeader>
           <CCardBody>
             <p className="text-body-secondary small">
-              You can instantly change the text arrangement of any card—in its whole or specific
-              parts—with{' '}
+              You can instantly change the text arrangement of any card-in its whole or specific
+              parts-with{' '}
               <a href="https://coreui.io/docs/utilities/text/#text-alignment">text align classes</a>
               .
             </p>
@@ -518,7 +518,7 @@ const Cards = () => {
           <CCardBody>
             <p className="text-body-secondary small">
               Similar to headers and footers, cards can include top and bottom &#34;image
-              caps&#34;—images at the top or bottom of a card.
+              caps&#34;-images at the top or bottom of a card.
             </p>
             
               <CRow>

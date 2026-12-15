@@ -356,8 +356,8 @@ const TextbookList = () => {
                         <CTableRow key={entry.id}>
                           <CTableDataCell>{entry.session_date}</CTableDataCell>
                           <CTableDataCell>{entry.session_title}</CTableDataCell>
-                          <CTableDataCell>{entry.course_element?.name ?? '—'}</CTableDataCell>
-                          <CTableDataCell>{entry.class_group?.group_name ?? '—'}</CTableDataCell>
+                          <CTableDataCell>{entry.course_element?.name ?? '-'}</CTableDataCell>
+                          <CTableDataCell>{entry.class_group?.group_name ?? '-'}</CTableDataCell>
                           <CTableDataCell>{entry.hours_taught}h</CTableDataCell>
                           <CTableDataCell>{getStatusBadge(entry.status)}</CTableDataCell>
                           <CTableDataCell>

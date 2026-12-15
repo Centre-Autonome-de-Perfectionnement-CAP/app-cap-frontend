@@ -44,7 +44,7 @@ const Range = () => {
           </CCardHeader>
           <CCardBody>
             <p className="text-body-secondary small">
-              Range inputs have implicit values for <code>min</code> and <code>max</code>—
+              Range inputs have implicit values for <code>min</code> and <code>max</code>-
               <code>0</code> and <code>100</code>, respectively. You may specify new values for
               those using the <code>min</code> and <code>max</code> attributes.
             </p>

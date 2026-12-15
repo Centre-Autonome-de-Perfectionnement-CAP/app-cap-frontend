@@ -380,21 +380,21 @@ const ResponsableDashboard: React.FC = () => {
                   return (
                     <CTableRow key={program.id}>
                       <CTableDataCell>
-                        <div className="fw-semibold">{program.course_element_name || '—'}</div>
+                        <div className="fw-semibold">{program.course_element_name || '-'}</div>
                         {program.course_element_code && (
                           <small className="text-muted">{program.course_element_code}</small>
                         )}
                       </CTableDataCell>
                       <CTableDataCell>
-                        <small className="text-muted">{program.teaching_unit_name || '—'}</small>
+                        <small className="text-muted">{program.teaching_unit_name || '-'}</small>
                       </CTableDataCell>
                       <CTableDataCell>
                         <CIcon icon={cilUser} size="sm" className="me-1 text-muted" />
-                        {program.professor_name || '—'}
+                        {program.professor_name || '-'}
                       </CTableDataCell>
                       <CTableDataCell>
                         <CBadge color="light" textColor="dark">
-                          {program.semester || '—'}
+                          {program.semester || '-'}
                         </CBadge>
                       </CTableDataCell>
                       <CTableDataCell>
@@ -604,13 +604,13 @@ const ResponsableDashboard: React.FC = () => {
                     <CTableRow key={s.id}>
                       <CTableDataCell className="text-muted">{idx + 1}</CTableDataCell>
                       <CTableDataCell>
-                        <CBadge color="light" textColor="dark">{s.matricule || '—'}</CBadge>
+                        <CBadge color="light" textColor="dark">{s.matricule || '-'}</CBadge>
                       </CTableDataCell>
                       <CTableDataCell className="fw-semibold">{s.nomPrenoms}</CTableDataCell>
                       <CTableDataCell>
                         {s.email
                           ? <a href={`mailto:${s.email}`} className="text-decoration-none">{s.email}</a>
-                          : '—'
+                          : '-'
                         }
                       </CTableDataCell>
                       <CTableDataCell>
@@ -618,7 +618,7 @@ const ResponsableDashboard: React.FC = () => {
                           {s.sexe === 'M' ? 'M' : 'F'}
                         </CBadge>
                       </CTableDataCell>
-                      <CTableDataCell>{s.telephone || '—'}</CTableDataCell>
+                      <CTableDataCell>{s.telephone || '-'}</CTableDataCell>
                       <CTableDataCell>
                         <CBadge color={s.redoublant === 'Oui' ? 'warning' : 'success'}>
                           {s.redoublant === 'Oui' ? 'Redoublant' : 'Nouveau'}

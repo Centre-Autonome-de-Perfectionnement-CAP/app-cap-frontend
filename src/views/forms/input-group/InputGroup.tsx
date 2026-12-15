@@ -105,7 +105,7 @@ const InputGroup = () => {
           <CCardBody>
             <p className="text-body-secondary small">
               Add the relative form sizing classes to the <code>&lt;CInputGroup&gt;</code> itself
-              and contents within will automatically resize—no need for repeating the form control
+              and contents within will automatically resize-no need for repeating the form control
               size classes on each element.
             </p>
             <p className="text-body-secondary small">

@@ -191,7 +191,7 @@ export function generateLegacyStudentPdf(
   doc.setFont('helvetica', 'bold');
   doc.text('Né(e) le / à :', 25, startY + spacing * 2);
   doc.setFont('helvetica', 'normal');
-  const birthInfo = `${student.date_of_birth ? new Date(student.date_of_birth).toLocaleDateString('fr-FR') : '—'}${student.place_of_birth ? ` à ${student.place_of_birth}` : ''}`;
+  const birthInfo = `${student.date_of_birth ? new Date(student.date_of_birth).toLocaleDateString('fr-FR') : '-'}${student.place_of_birth ? ` à ${student.place_of_birth}` : ''}`;
   doc.text(birthInfo, 75, startY + spacing * 2);
 
   doc.setFont('helvetica', 'bold');

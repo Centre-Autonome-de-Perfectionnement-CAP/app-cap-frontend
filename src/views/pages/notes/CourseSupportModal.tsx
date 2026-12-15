@@ -68,7 +68,7 @@ interface Props {
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const programLabel = (p: ProfessorProgram): string => {
-  const ecue      = p.course_element?.name ?? p.label ?? '—'
+  const ecue      = p.course_element?.name ?? p.label ?? '-'
    
   return `${ecue} `
 }

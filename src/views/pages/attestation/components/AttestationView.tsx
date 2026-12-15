@@ -367,18 +367,18 @@ const AttestationView = ({
                         />
                       </CTableDataCell>
                       <CTableDataCell>
-                        <code style={{ fontSize: '0.8rem', color: '#6b7280' }}>{student.student_id || '—'}</code>
+                        <code style={{ fontSize: '0.8rem', color: '#6b7280' }}>{student.student_id || '-'}</code>
                       </CTableDataCell>
                       <CTableDataCell className="fw-semibold" style={{ color: '#111827' }}>
                         {student.last_name}
                       </CTableDataCell>
                       <CTableDataCell>{student.first_names}</CTableDataCell>
                       <CTableDataCell>
-                        <span className="text-muted">{student.department || '—'}</span>
+                        <span className="text-muted">{student.department || '-'}</span>
                       </CTableDataCell>
                       <CTableDataCell>
                         <CBadge color="info" shape="rounded-pill" style={{ fontSize: '0.72rem' }}>
-                          {student.study_level || '—'}
+                          {student.study_level || '-'}
                         </CBadge>
                       </CTableDataCell>
                       {extraColumns.map(c => (

@@ -121,7 +121,7 @@ const StatCard = ({ label, icon, color, bg, border, urgent, value, loading, acti
         transition: 'font-size 0.2s',
         letterSpacing: '-0.03em',
       }}>
-        {loading ? '—' : value}
+        {loading ? '-' : value}
       </div>
     </div>
   )

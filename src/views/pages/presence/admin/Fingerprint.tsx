@@ -402,7 +402,7 @@ const EnrollPage = ({
                     borderBottom: idx < arr.length - 1 ? '1px solid #f0fdf4' : 'none',
                   }}>
                     <span style={{ fontSize: '13px', color: '#6b7280' }}>{label}</span>
-                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#1e293b' }}>{value ?? '—'}</span>
+                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#1e293b' }}>{value ?? '-'}</span>
                   </div>
                 ))}
               </div>
@@ -731,7 +731,7 @@ const Fingerprint = () => {
                               <a href={`tel:${s.phone}`} style={{ color: '#0d6efd', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                 <CIcon icon={cilPhone} size="sm" />{s.phone}
                               </a>
-                            ) : <span className="text-muted">—</span>}
+                            ) : <span className="text-muted">-</span>}
                           </CTableDataCell>
 
                           <CTableDataCell className="text-center">

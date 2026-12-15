@@ -239,7 +239,7 @@ const LegacyStudentsTable = ({
                           {new Date(student.date_of_birth).toLocaleDateString('fr-FR')}
                         </span>
                       ) : (
-                        <span className="text-muted small">—</span>
+                        <span className="text-muted small">-</span>
                       )}
                     </CTableDataCell>
                     <CTableDataCell className="align-middle">
@@ -253,7 +253,7 @@ const LegacyStudentsTable = ({
                         {student.department ? (
                           <CBadge color="info">{student.department.name}</CBadge>
                         ) : (
-                          '—'
+                          '-'
                         )}
                       </div>
                     </CTableDataCell>

@@ -157,7 +157,7 @@ const ProfessorPortail = () => {
                   <div className="mb-1">
                     <CIcon icon={cilCalendar} size="xl" className="text-info" />
                   </div>
-                  <h3 className="fw-bold text-info mb-0">—</h3>
+                  <h3 className="fw-bold text-info mb-0">-</h3>
                   <small className="text-muted">Cours à venir</small>
                 </CCardBody>
               </CCard>

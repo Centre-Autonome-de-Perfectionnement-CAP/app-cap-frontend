@@ -166,11 +166,11 @@ const DevoirsDashboard: React.FC = () => {
                         onClick={() => navigate(FRONTEND_ROUTES.DEVOIRS.DETAIL(d.id))}
                       >
                         <CTableDataCell><small>{d.intitule}</small></CTableDataCell>
-                        <CTableDataCell><small>{d.matiere?.libelle ?? '—'}</small></CTableDataCell>
+                        <CTableDataCell><small>{d.matiere?.libelle ?? '-'}</small></CTableDataCell>
                         <CTableDataCell>
                           <small>{d.type === 'surveille' ? 'Surveillé' : 'Non surveillé'}</small>
                         </CTableDataCell>
-                        <CTableDataCell><small>{d.date ?? '—'}</small></CTableDataCell>
+                        <CTableDataCell><small>{d.date ?? '-'}</small></CTableDataCell>
                         <CTableDataCell>
                           <CBadge color={STATUT_COLOR[d.statut] ?? 'secondary'} size="sm">
                             {d.statut}

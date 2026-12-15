@@ -85,7 +85,7 @@ const CorrectionRequestsList = () => {
 
   const formatValue = (value: any): string => {
     if (Array.isArray(value)) return value.join(', ')
-    return String(value ?? '—')
+    return String(value ?? '-')
   }
 
   return (
@@ -207,7 +207,7 @@ const CorrectionRequestsList = () => {
                         </div>
                       </CTableDataCell>
                       <CTableDataCell style={{ maxWidth: 200, fontSize: 12 }}>
-                        {req.justification || <span className="text-muted">—</span>}
+                        {req.justification || <span className="text-muted">-</span>}
                       </CTableDataCell>
                       <CTableDataCell style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
                         {req.created_at}

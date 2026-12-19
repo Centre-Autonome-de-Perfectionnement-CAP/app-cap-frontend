@@ -214,9 +214,9 @@ const AttestationModal = ({ attestationId, lead, onClose, onChanged }: Props) =>
                   </CButton>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
-                  <span className="stg-muted" style={{ flex: 1, minWidth: 200 }}>Le stagiaire a été prévenu à l'impression. Il ne vient pas ? Relancez-le.</span>
+                  <span className="stg-muted" style={{ flex: 1, minWidth: 200 }}>Attestation signée ? Prévenez le stagiaire qu'elle est prête. Vous pourrez le relancer s'il ne vient pas.</span>
                   <CButton size="sm" color="primary" variant="outline" disabled={busy}
-                    onClick={() => run(() => stageService.notifyAttestation(a.id), 'Stagiaire prévenu')}>Prévenir à nouveau</CButton>
+                    onClick={() => run(() => stageService.notifyAttestation(a.id), 'Stagiaire prévenu : attestation prête')}>Marquer prête et prévenir</CButton>
                 </div>
                 <details style={{ marginTop: 10 }}>
                   <summary className="stg-muted" style={{ cursor: 'pointer' }}>Corriger le numéro noté ou la date du document</summary>

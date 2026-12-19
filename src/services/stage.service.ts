@@ -792,7 +792,7 @@ class StageService {
 
   deliveredAttestation = (id: number, date: string) => HttpService.post(`${BASE}/attestations/${id}/remise`, { date })
 
-  /** Prévenir à nouveau le stagiaire : son attestation imprimée l'attend au secrétariat. */
+  /** Attestation prête : prévient le stagiaire (et sert aussi de relance). */
   notifyAttestation = (id: number) => HttpService.post(`${BASE}/attestations/${id}/prevenir`, {})
 
   // ── Attestations de service fait ────────────────────────────────────────────

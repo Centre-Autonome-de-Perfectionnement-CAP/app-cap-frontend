@@ -113,6 +113,7 @@ const NewTaskModal = ({ onClose, onCreated }: { onClose: () => void; onCreated: 
   const [interns, setInterns] = useState<TaskIntern[] | null>(null)
   const [intern, setIntern] = useState<number | null>(null)
   const [pair, setPair] = useState(false)
+  const [all, setAll] = useState(false)
   const [title, setTitle] = useState('')
   const [instructions, setInstructions] = useState('')
   const [due, setDue] = useState('')
@@ -127,15 +128,19 @@ const NewTaskModal = ({ onClose, onCreated }: { onClose: () => void; onCreated: 
   }, [])
 
   const save = async () => {
-    if (!chosen) { setErr('Choisissez le stagiaire.'); return }
+    if (!all && !chosen) { setErr('Choisissez le stagiaire.'); return }
     if (!title.trim()) { setErr('Donnez un titre à la tâche.'); return }
     setBusy(true); setErr(null)
     try {
-      await stageService.createTask({
-        stage_request_id: chosen.id, title: title.trim(), instructions: instructions.trim() || undefined,
-        due_date: due || undefined, due_time: due ? dueTime || undefined : undefined, pour_binome: !!chosen.binome && pair,
-      })
-      showSuccess('Tâche confiée : le stagiaire est prévenu.')
+      const base = { title: title.trim(), instructions: instructions.trim() || undefined,
+        due_date: due || undefined, due_time: due ? dueTime || undefined : undefined }
+      if (all) {
+        const r = await stageService.createTaskForAll(base)
+        showSuccess(`Tâche confiée à ${r.data?.created ?? ''} stagiaire(s) : chacun est prévenu.`)
+      } else {
+        await stageService.createTask({ ...base, stage_request_id: chosen!.id, pour_binome: !!chosen!.binome && pair })
+        showSuccess('Tâche confiée : le stagiaire est prévenu.')
+      }
       onCreated()
     } catch (e) {
       setErr(friendlyError(e))
@@ -148,12 +153,15 @@ const NewTaskModal = ({ onClose, onCreated }: { onClose: () => void; onCreated: 
     <CModal visible onClose={onClose} alignment="center">
       <CModalHeader><CModalTitle>Nouvelle tâche</CModalTitle></CModalHeader>
       <CModalBody>
+        <CFormCheck className="mb-3" id="tsk-all" label="Pour tous les stagiaires en stage (les vôtres si vous êtes superviseur) : chacun reçoit sa propre tâche" checked={all} onChange={e => setAll(e.target.checked)} />
+        {!all && (<>
         <CFormLabel className="fw-semibold">Stagiaire <span className="text-danger">*</span></CFormLabel>
         <PersonPicker people={interns?.map(i => ({ id: i.id, name: i.name, mine: i.mine, hint: i.binome ? `binôme : ${i.binome}` : null })) ?? null}
           value={intern} onChange={id => { setIntern(id); setPair(false) }} />
         {chosen?.binome && (
           <CFormCheck className="mt-2" id="tsk-pair" label={`Aussi pour son binôme (${chosen.binome})`} checked={pair} onChange={e => setPair(e.target.checked)} />
         )}
+        </>)}
         <CFormLabel className="fw-semibold mt-3">Titre <span className="text-danger">*</span></CFormLabel>
         <CFormInput value={title} maxLength={200} onChange={e => setTitle(e.target.value)} placeholder="Exemple : Maquette de la page d'accueil" />
         <CFormLabel className="fw-semibold mt-3">Consignes</CFormLabel>

@@ -116,6 +116,8 @@ export interface OtherStay {
 }
 
 export interface DuplicateGroup {
+  /** Identifiants triés du groupe (ex. « 12-40 ») */
+  key: string
   people: {
     id: number; reference: string; nom_complet: string; status: StageStatus; status_label: string
     etablissement: string; date_debut: string | null; date_fin: string | null; live: boolean
@@ -613,6 +615,7 @@ class StageService {
   }
 
   duplicates = async (): Promise<DuplicateGroup[]> => (await HttpService.get(`${BASE}/doublons`)).data
+  separateDuplicates = (key: string) => HttpService.post(`${BASE}/doublons/separer`, { key })
 
   updateNpi = (id: number, npi: string) => HttpService.patch(`${BASE}/stagiaires/${id}/npi`, { npi })
 
@@ -742,6 +745,9 @@ class StageService {
 
   createTask = (t: { stage_request_id: number; title: string; instructions?: string; due_date?: string; due_time?: string; pour_binome?: boolean }) =>
     HttpService.post(`${BASE}/taches`, t)
+  /** Même tâche pour chaque stagiaire en stage (tous pour un responsable, les siens pour un superviseur). */
+  createTaskForAll = (t: { title: string; instructions?: string; due_date?: string; due_time?: string }) =>
+    HttpService.post(`${BASE}/taches`, { ...t, pour_tous: true })
 
   deleteTask = (id: number) => HttpService.delete(`${BASE}/taches/${id}`)
 
@@ -799,6 +805,7 @@ class StageService {
   validateWorkAttestation = (id: number) => HttpService.post(`${BASE}/attestations-travail/${id}/valider`, {})
   resendWorkAttestation = (id: number) => HttpService.post(`${BASE}/attestations-travail/${id}/renvoyer`, {})
   cancelWorkAttestation = (id: number, motif: string) => HttpService.post(`${BASE}/attestations-travail/${id}/annuler`, { motif })
+  reopenWorkAttestation = (id: number, motif: string) => HttpService.post(`${BASE}/attestations-travail/${id}/rouvrir`, { motif })
   printedWorkAttestation = (id: number, numero: string, date: string) =>
     HttpService.post(`${BASE}/attestations-travail/${id}/imprimee`, { numero: numero || null, date })
   notifyWorkAttestation = (id: number) => HttpService.post(`${BASE}/attestations-travail/${id}/prevenir`, {})

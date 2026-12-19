@@ -3,6 +3,13 @@ import react from '@vitejs/plugin-react'
 import path from 'node:path'
 import autoprefixer from 'autoprefixer'
 
+const RUNTIME_API = {
+  // Adresse du serveur lue dans le navigateur : la même compilation marche sur
+  // test.cap-epac.bj (develop) et sur cap-epac.bj (production), sans mauvais site.
+  'import.meta.env.VITE_API_URL': 'window.location.origin',
+  'import.meta.env.VITE_API_BASE_URL': 'window.location.origin',
+}
+
 export default defineConfig(({ mode }) => {
   // Charge les variables d'env pour ce mode (.env, .env.development, .env.production...)
   const env = loadEnv(mode, process.cwd(), '')
@@ -17,7 +24,8 @@ export default defineConfig(({ mode }) => {
   return {
     base,
     define: {
-      __APP_BASE__: '"/"'
+      __APP_BASE__: '"/"',
+      ...(mode === 'development' ? {} : RUNTIME_API),
     },
     build: {
       outDir: 'build',

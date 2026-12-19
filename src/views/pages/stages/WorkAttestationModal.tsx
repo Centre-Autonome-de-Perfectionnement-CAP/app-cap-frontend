@@ -80,6 +80,7 @@ const WorkAttestationModal = ({ attestationId, lead, onClose, onChanged }: Props
   const [date, setDate] = useState(todayIso())
   const [cancelMode, setCancelMode] = useState(false)
   const [cancelMotif, setCancelMotif] = useState('')
+  const [reopenMode, setReopenMode] = useState(false)
 
   const apply = (x: WorkAttestation) => {
     setA(x)
@@ -335,7 +336,14 @@ const WorkAttestationModal = ({ attestationId, lead, onClose, onChanged }: Props
               {a.cancelled_at && <span>Annulée le {frDateTime(a.cancelled_at)}{a.cancelled_by ? ` par ${a.cancelled_by}` : ''} : {a.cancel_reason}</span>}
             </div>
 
-            {cancelMode && (
+            {reopenMode && (
+                <div className="stg-card" style={{ borderColor: '#fde68a' }}>
+                  <div style={{ fontSize: '.875rem', marginBottom: 6 }}>L'attestation repasse à valider : vous pourrez la corriger puis la valider de nouveau. Le secrétariat est prévenu.</div>
+                  <CFormLabel className="small fw-semibold mb-1">Motif de la réouverture <span className="text-danger">*</span></CFormLabel>
+                  <CFormTextarea rows={2} maxLength={1000} value={cancelMotif} placeholder="Exemple : Erreur sur la date de fin" onChange={e => setCancelMotif(e.target.value)} />
+                </div>
+              )}
+              {cancelMode && (
               <div className="stg-card" style={{ borderColor: '#fecdd3' }}>
                 <CFormLabel className="small fw-semibold mb-1">Motif de l'annulation <span className="text-danger">*</span></CFormLabel>
                 <CFormTextarea rows={2} maxLength={1000} value={cancelMotif} placeholder="Exemple : Demande faite en double" onChange={e => setCancelMotif(e.target.value)} />
@@ -348,13 +356,21 @@ const WorkAttestationModal = ({ attestationId, lead, onClose, onChanged }: Props
       {a && (
         <CModalFooter style={{ justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <CButton color="secondary" variant="ghost" onClick={cancelMode ? () => setCancelMode(false) : onClose}>{cancelMode ? 'Retour' : 'Fermer'}</CButton>
-            {lead && open && !cancelMode && (
+            <CButton color="secondary" variant="ghost" onClick={cancelMode || reopenMode ? () => { setCancelMode(false); setReopenMode(false) } : onClose}>{cancelMode || reopenMode ? 'Retour' : 'Fermer'}</CButton>
+            {lead && ['a_imprimer', 'imprimee', 'prete'].includes(a.status) && !cancelMode && !reopenMode && (
+              <CButton color="warning" variant="ghost" onClick={() => { setCancelMotif(''); setReopenMode(true) }}>Rouvrir pour corriger</CButton>
+            )}
+            {lead && open && !cancelMode && !reopenMode && (
               <CButton color="danger" variant="ghost" onClick={() => { setCancelMotif(''); setCancelMode(true) }}><CIcon icon={cilBan} className="me-1" />Annuler l'attestation</CButton>
             )}
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {cancelMode ? (
+            {reopenMode ? (
+              <CButton color="warning" disabled={busy || cancelMotif.trim().length < 5}
+                onClick={async () => { if (await run(() => stageService.reopenWorkAttestation(a.id, cancelMotif.trim()), 'Attestation rouverte : corrigez-la puis validez-la')) setReopenMode(false) }}>
+                Confirmer la réouverture
+              </CButton>
+            ) : cancelMode ? (
               <CButton color="danger" disabled={busy || cancelMotif.trim().length < 5}
                 onClick={async () => { await run(() => stageService.cancelWorkAttestation(a.id, cancelMotif.trim()), 'Attestation annulée'); setCancelMode(false) }}>
                 Confirmer l'annulation

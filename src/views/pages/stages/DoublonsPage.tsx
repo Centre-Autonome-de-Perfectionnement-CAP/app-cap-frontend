@@ -25,6 +25,12 @@ const DoublonsPage = () => {
   }, [])
   useEffect(() => { load() }, [load])
 
+  const separate = async (key: string) => {
+    if (!window.confirm('Garder ces demandes comme des personnes différentes ? Le groupe ne s\'affichera plus, sauf si une nouvelle demande le rejoint.')) return
+    setError(null)
+    try { await stageService.separateDuplicates(key); await load() } catch (e) { setError(friendlyError(e)) }
+  }
+
   return (
     <div className="stg-page">
       <StagesStyles />
@@ -40,6 +46,9 @@ const DoublonsPage = () => {
         <CCard key={i} className="border-0 shadow-sm" style={{ borderRadius: 14 }}>
           <CCardBody>
             <div style={{ marginBottom: 8, color: '#64748b', fontSize: '.9rem' }}>{g.shared.map(c => CRITERIA[c]).join(' · ')}</div>
+            <div style={{ marginBottom: 8 }}>
+              <CButton size="sm" color="secondary" variant="outline" disabled={loading} onClick={() => separate(g.key)}>Personnes différentes</CButton>
+            </div>
             {g.people.map(p => (
               <div key={p.id} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '6px 0', borderTop: '1px solid #f1f5f9' }}>
                 <button type="button" className="btn btn-link p-0 fw-semibold" onClick={() => open(p.reference)}>{p.nom_complet}</button>

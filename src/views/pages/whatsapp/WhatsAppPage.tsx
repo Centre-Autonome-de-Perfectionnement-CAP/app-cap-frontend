@@ -16,13 +16,15 @@ import {
 import ConnectionPanel   from './components/ConnectionPanel'
 import MessagesTable     from './components/MessagesTable'
 import StatsPanel        from './components/StatsPanel'
+import QueuePanel        from './components/QueuePanel'
 
-type View = 'connexion' | 'envoyes' | 'echoues' | 'statistiques'
+type View = 'connexion' | 'envoyes' | 'echoues' | 'file' | 'statistiques'
 
 const VIEW_LABELS: Record<View, string> = {
   connexion:     'Connexion WhatsApp',
   envoyes:       'Messages envoyés',
   echoues:       'Messages échoués',
+  file:         "File d'attente",
   statistiques:  'Statistiques d\'envoi',
 }
 
@@ -30,6 +32,7 @@ const VIEW_DESCRIPTIONS: Record<View, string> = {
   connexion:    'Gérez la connexion du compte WhatsApp et scannez le QR code.',
   envoyes:      'Historique de tous les messages envoyés avec succès, filtrables par module.',
   echoues:      'Messages non délivrés - consultez les erreurs et relancez les envois.',
+  file:         'Messages en attente d’envoi, par priorité : P1 la personne vient d’agir, P2 action d’un agent ou relance, P3 envoi de masse.',
   statistiques: 'Vue d\'ensemble des envois par statut et par module.',
 }
 
@@ -49,6 +52,7 @@ const WhatsAppPage: React.FC<Props> = ({ view }) => (
           {view === 'connexion'    && <ConnectionPanel />}
           {view === 'envoyes'      && <MessagesTable status="sent" />}
           {view === 'echoues'      && <MessagesTable status="failed" />}
+          {view === 'file'         && <QueuePanel />}
           {view === 'statistiques' && <StatsPanel />}
         </CCardBody>
       </CCard>

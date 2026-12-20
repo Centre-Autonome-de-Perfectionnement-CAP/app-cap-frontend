@@ -19,6 +19,7 @@ const WhatsAppRoutes = () => (
           <Route path="/"                element={<WhatsAppPage view="connexion" />} />
           <Route path="/messages/sent"   element={<WhatsAppPage view="envoyes" />} />
           <Route path="/messages/failed" element={<WhatsAppPage view="echoues" />} />
+          <Route path="/queue"           element={<WhatsAppPage view="file" />} />
           <Route path="/stats"           element={<WhatsAppPage view="statistiques" />} />
           <Route path="*"                element={<Navigate to="/whatsapp" replace />} />
         </Routes>

@@ -9,6 +9,7 @@ import {
   cilCheckCircle,
   cilXCircle,
   cilChartPie,
+  cilClock,
   cilHome,
 } from '@coreui/icons'
 import { CNavItem, CNavTitle } from '@coreui/react'
@@ -33,6 +34,12 @@ const whatsappNavigation = [
     name: 'Messages échoués',
     to: '/whatsapp/messages/failed',
     icon: <CIcon icon={cilXCircle} className="nav-icon" />,
+  },
+  {
+    component: CNavItem,
+    name: "File d'attente",
+    to: '/whatsapp/queue',
+    icon: <CIcon icon={cilClock} className="nav-icon" />,
   },
   {
     component: CNavItem,

@@ -293,6 +293,7 @@ export interface Attestation {
   validated_at: string | null
   validated_by: string | null
   printed_at: string | null
+  notified_at: string | null
   printed_by: string | null
   delivered_on: string | null
   delivered_by: string | null

@@ -264,7 +264,7 @@ const StudentsList = () => {
   }, [groupCreation])
 
   const handleExport = useCallback(
-    async (type: 'fiche-presence' | 'fiche-emargement') => {
+    async (type: 'fiche-presence' | 'fiche-emargement' | 'liste-pdf' | 'liste-excel') => {
       if (selectedYear === 'all' || selectedFiliere === 'all' || selectedNiveau === 'all') {
         Swal.fire({
           icon: 'warning', title: 'Sélection requise',
@@ -278,51 +278,46 @@ const StudentsList = () => {
         if (isNaN(academicYearId) || isNaN(departmentId)) throw new Error('Identifiants invalides')
 
         const cohortForExport = selectedCohort === 'all' ? 'all' : selectedCohort
-        const groupsResponse  = await InscriptionService.getClassGroups(
-          academicYearId, departmentId, selectedNiveau,
-          cohortForExport !== 'all' ? cohortForExport : undefined
-        )
+
+        // Pour fiche-présence/émargement : sélection du groupe optionnelle
         let selectedGroupe: string | undefined
-        const groups = groupsResponse.data || []
-        if (groups.length > 0) {
-          const options: any = { all: 'Tous les groupes' }
-          groups.forEach((g: any) => {
-            const gn = g.group_name || g.name
-            options[gn] = `Groupe ${gn}`
-          })
-          const res = await Swal.fire({
-            title: 'Sélectionner un groupe', input: 'select', inputOptions: options,
-            inputPlaceholder: 'Choisir un groupe', showCancelButton: true,
-            confirmButtonText: 'Exporter', cancelButtonText: 'Annuler',
-          })
-          if (!res.isConfirmed) return
-          selectedGroupe = res.value !== 'all' ? res.value : undefined
+        if (type === 'fiche-presence' || type === 'fiche-emargement') {
+          const groupsResponse = await InscriptionService.getClassGroups(
+            academicYearId, departmentId, selectedNiveau,
+            cohortForExport !== 'all' ? cohortForExport : undefined
+          )
+          const groups = groupsResponse.data || []
+          if (groups.length > 0) {
+            const options: any = { all: 'Tous les groupes' }
+            groups.forEach((g: any) => { options[g.group_name || g.name] = `Groupe ${g.group_name || g.name}` })
+            const res = await Swal.fire({
+              title: 'Sélectionner un groupe', input: 'select', inputOptions: options,
+              inputPlaceholder: 'Choisir un groupe', showCancelButton: true,
+              confirmButtonText: 'Exporter', cancelButtonText: 'Annuler',
+            })
+            if (!res.isConfirmed) return
+            selectedGroupe = res.value !== 'all' ? res.value : undefined
+          }
         }
 
-        const blobUrl    = await InscriptionService.exportList(
+        const blobUrl = await InscriptionService.exportList(
           type, selectedYear, selectedFiliere, selectedNiveau, cohortForExport, selectedGroupe
         )
-        const yearObj    = filterOptions.years.find((y: any) =>
-          (typeof y === 'object' && String(y.id) === selectedYear) || String(y) === selectedYear
-        )
-        const filiereObj = filterOptions.filieres.find((f: any) =>
-          (typeof f === 'object' && String(f.id) === selectedFiliere) || String(f) === selectedFiliere
-        )
-        const yearLabel    = yearObj && typeof yearObj === 'object'
-          ? yearObj.libelle || (yearObj as any).academic_year || selectedYear : selectedYear
-        const filiereLabel = filiereObj && typeof filiereObj === 'object'
-          ? filiereObj.name || filiereObj.title || filiereObj.libelle || selectedFiliere : selectedFiliere
+        const yearObj    = filterOptions.years.find((y: any) => (typeof y === 'object' && String(y.id) === selectedYear) || String(y) === selectedYear)
+        const filiereObj = filterOptions.filieres.find((f: any) => (typeof f === 'object' && String(f.id) === selectedFiliere) || String(f) === selectedFiliere)
+        const yearLabel    = yearObj && typeof yearObj === 'object' ? yearObj.libelle || (yearObj as any).academic_year || selectedYear : selectedYear
+        const filiereLabel = filiereObj && typeof filiereObj === 'object' ? filiereObj.name || filiereObj.title || filiereObj.libelle || selectedFiliere : selectedFiliere
         const cohortLabel  = cohortForExport === 'all' ? 'ToutesCohortes' : `Cohorte${cohortForExport}`
+        const ext          = type === 'liste-excel' ? 'xlsx' : 'pdf'
 
         const link    = document.createElement('a')
         link.href     = blobUrl
-        link.download = `${type}-${yearLabel}-${filiereLabel}-Niveau${selectedNiveau}-${cohortLabel}${
-          selectedGroupe ? `-Groupe${selectedGroupe}` : ''}.pdf`
+        link.download = `${type}-${yearLabel}-${filiereLabel}-Niveau${selectedNiveau}-${cohortLabel}${selectedGroupe ? `-Groupe${selectedGroupe}` : ''}.${ext}`
         link.click()
         window.URL.revokeObjectURL(blobUrl)
         Swal.fire({ icon: 'success', title: 'Succès', text: 'Téléchargement réussi.' })
       } catch {
-        Swal.fire({ icon: 'error', title: 'Erreur', text: 'Échec du téléchargement du PDF.' })
+        Swal.fire({ icon: 'error', title: 'Erreur', text: 'Échec du téléchargement.' })
       }
     },
     [selectedYear, selectedFiliere, selectedNiveau, selectedCohort, filterOptions]
@@ -363,7 +358,7 @@ const StudentsList = () => {
               className="me-2"
               onClick={() => setShowWhatsAppModal(true)}
             >
-              📱 Envoyer un message
+              Envoyer un message
             </CButton>
             {!hasExistingGroups && (
               <>
@@ -376,6 +371,14 @@ const StudentsList = () => {
             <CButton color="success" variant="outline" size="sm" className="me-2" disabled={capExporting}
               title="Télécharger les étudiants de première et deuxième année depuis 2023, par année et filière"
               onClick={handleCapHistory}>{capExporting ? 'Génération du PDF...' : 'Télécharger tous (PDF)'}</CButton>
+            <CButton color="danger" variant="outline" size="sm" className="me-2"
+              onClick={() => handleExport('liste-pdf')}>
+              <span style={{marginRight:4}}>📄</span>Exporter PDF
+            </CButton>
+            <CButton color="success" variant="outline" size="sm" className="me-2"
+              onClick={() => handleExport('liste-excel')}>
+              <span style={{marginRight:4}}>📊</span>Exporter Excel
+            </CButton>
             <CButton color="primary" variant="outline" size="sm" className="me-2"
               onClick={() => handleExport('fiche-presence')}>Fiche de présence</CButton>
             <CButton color="primary" variant="outline" size="sm"

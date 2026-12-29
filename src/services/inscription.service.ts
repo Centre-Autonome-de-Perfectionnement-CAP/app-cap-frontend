@@ -648,7 +648,19 @@ class InscriptionService {
     return await HttpService.post(
       `${INSCRIPTION_ROUTES.BASE}/students/${studentId}/assign-class-responsible`,
       {}
-    );
+    )
+  }
+
+  /** Passage en année supérieure — individuel ou en masse. */
+  bulkAdvance = async (payload: {
+    pending_student_ids: number[]
+    target_academic_year_id: number
+    target_department_id: number
+    target_level: string
+    reason?: string
+  }): Promise<{ data: { advanced: number; skipped: number; errors: { id: number; error: string }[] }; message: string }> => {
+    return await HttpService.post(`${INSCRIPTION_ROUTES.BASE}/students/bulk-advance`, payload)
+  }    );
   };
 
   removeClassResponsible = async (studentId: number) => {

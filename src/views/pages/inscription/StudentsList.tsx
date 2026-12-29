@@ -58,6 +58,15 @@ const StudentsList = () => {
   const [capExporting, setCapExporting]           = useState(false)
   const debouncedSearchQuery = useDebounce(localSearchQuery, 300)
 
+  // ── Passage en année supérieure ──────────────────────────────────────────
+  const [showAdvanceModal, setShowAdvanceModal]       = useState(false)
+  const [selectedStudentIds, setSelectedStudentIds]   = useState<number[]>([])
+  const [advanceTargetYear, setAdvanceTargetYear]     = useState('')
+  const [advanceTargetDept, setAdvanceTargetDept]     = useState('')
+  const [advanceTargetLevel, setAdvanceTargetLevel]   = useState('')
+  const [advanceReason, setAdvanceReason]             = useState('')
+  const [advancing, setAdvancing]                     = useState(false)
+
   // ── Responsable ──────────────────────────────────────────────────────────
   // Map { classGroupName → personal_information_id } du responsable de chaque groupe
   const [groupResponsibleMap, setGroupResponsibleMap] = useState<Record<string, number>>({})
@@ -139,6 +148,55 @@ const StudentsList = () => {
       }
     },
     []
+  )
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // ── Sélection pour passage en année supérieure ───────────────────────────
+  const toggleSelectStudent = useCallback((id: number) => {
+    setSelectedStudentIds(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    )
+  }, [])
+
+  const selectAllStudents = useCallback(() => {
+    setSelectedStudentIds(students.map((s: any) => s.id))
+  }, [students])
+
+  const clearSelection = useCallback(() => setSelectedStudentIds([]), [])
+
+  const handleBulkAdvance = useCallback(async () => {
+    if (!advanceTargetYear || !advanceTargetDept || !advanceTargetLevel) {
+      Swal.fire({ icon: 'warning', title: 'Champs requis', text: 'Sélectionnez l\'année, la filière et le niveau cibles.' })
+      return
+    }
+    if (selectedStudentIds.length === 0) {
+      Swal.fire({ icon: 'warning', title: 'Aucun étudiant', text: 'Sélectionnez au moins un étudiant.' })
+      return
+    }
+    setAdvancing(true)
+    try {
+      const res = await InscriptionService.bulkAdvance({
+        pending_student_ids:     selectedStudentIds,
+        target_academic_year_id: parseInt(advanceTargetYear),
+        target_department_id:    parseInt(advanceTargetDept),
+        target_level:            advanceTargetLevel,
+        reason:                  advanceReason || undefined,
+      })
+      const { advanced, skipped, errors } = res.data
+      setShowAdvanceModal(false)
+      clearSelection()
+      setAdvanceTargetYear(''); setAdvanceTargetDept(''); setAdvanceTargetLevel(''); setAdvanceReason('')
+      Swal.fire({
+        icon: errors.length > 0 ? 'warning' : 'success',
+        title: 'Passage effectué',
+        html: `<b>${advanced}</b> étudiant(s) passé(s) avec succès.<br>${skipped > 0 ? `<b>${skipped}</b> ignoré(s) (déjà inscrit).` : ''}${errors.length > 0 ? `<br><b>${errors.length}</b> erreur(s).` : ''}`,
+      })
+    } catch (e: any) {
+      Swal.fire({ icon: 'error', title: 'Erreur', text: e?.message || 'Impossible d\'effectuer le passage.' })
+    } finally {
+      setAdvancing(false)
+    }
+  }, [selectedStudentIds, advanceTargetYear, advanceTargetDept, advanceTargetLevel, advanceReason, clearSelection])
   )
   // ─────────────────────────────────────────────────────────────────────────
 
@@ -370,19 +428,28 @@ const StudentsList = () => {
             )}
             <CButton color="success" variant="outline" size="sm" className="me-2" disabled={capExporting}
               title="Télécharger les étudiants de première et deuxième année depuis 2023, par année et filière"
-              onClick={handleCapHistory}>{capExporting ? 'Génération du PDF...' : 'Télécharger tous (PDF)'}</CButton>
+              onClick={handleCapHistory}>{capExporting ? 'Génération du PDF...' : 'Télécharger tous (PDF)'}
+            </CButton>
             <CButton color="danger" variant="outline" size="sm" className="me-2"
               onClick={() => handleExport('liste-pdf')}>
-              <span style={{marginRight:4}}>📄</span>Exporter PDF
+              Exporter PDF
             </CButton>
             <CButton color="success" variant="outline" size="sm" className="me-2"
               onClick={() => handleExport('liste-excel')}>
-              <span style={{marginRight:4}}>📊</span>Exporter Excel
+              Exporter Excel
             </CButton>
             <CButton color="primary" variant="outline" size="sm" className="me-2"
               onClick={() => handleExport('fiche-presence')}>Fiche de présence</CButton>
-            <CButton color="primary" variant="outline" size="sm"
+            <CButton color="primary" variant="outline" size="sm" className="me-2"
               onClick={() => handleExport('fiche-emargement')}>Fiche d'émargement</CButton>
+            <CButton
+              color="warning"
+              size="sm"
+              onClick={() => setShowAdvanceModal(true)}
+              title="Faire passer des étudiants en année supérieure"
+            >
+              Passage année sup.
+            </CButton>
           </div>
         </CCardHeader>
 
@@ -466,6 +533,176 @@ const StudentsList = () => {
         visible={showWhatsAppModal}
         onClose={() => setShowWhatsAppModal(false)}
       />
+
+      {/* ── Modal passage en année supérieure ──────────────────────────── */}
+      {showAdvanceModal && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 1055,
+          background: 'rgba(0,0,0,0.5)', display: 'flex',
+          alignItems: 'center', justifyContent: 'center', padding: 16,
+        }}>
+          <div style={{
+            background: '#fff', borderRadius: 12, width: '100%', maxWidth: 640,
+            maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,.2)',
+          }}>
+            {/* En-tête */}
+            <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid #e9ecef', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h5 style={{ margin: 0, fontWeight: 700 }}>Passage en année supérieure</h5>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6c757d' }}>
+                  Sélectionnez les étudiants et l'année/filière/niveau cibles.
+                </p>
+              </div>
+              <button type="button" onClick={() => { setShowAdvanceModal(false); clearSelection() }}
+                style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#6c757d' }}>✕</button>
+            </div>
+
+            {/* Corps */}
+            <div style={{ padding: '20px 24px' }}>
+              {/* Destination */}
+              <div style={{ marginBottom: 20 }}>
+                <p style={{ fontWeight: 600, marginBottom: 12, fontSize: 14 }}>Destination</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+                  {/* Année cible */}
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
+                      Année académique *
+                    </label>
+                    <select
+                      style={{ width: '100%', height: 38, borderRadius: 6, border: '1px solid #ced4da', padding: '0 8px', fontSize: 13 }}
+                      value={advanceTargetYear}
+                      onChange={e => setAdvanceTargetYear(e.target.value)}
+                    >
+                      <option value="">Choisir...</option>
+                      {(filterOptions.years || []).map((y: any) => (
+                        <option key={typeof y === 'object' ? y.id : y} value={typeof y === 'object' ? y.id : y}>
+                          {typeof y === 'object' ? (y.libelle || y.academic_year) : y}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* Filière cible */}
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
+                      Filière *
+                    </label>
+                    <select
+                      style={{ width: '100%', height: 38, borderRadius: 6, border: '1px solid #ced4da', padding: '0 8px', fontSize: 13 }}
+                      value={advanceTargetDept}
+                      onChange={e => setAdvanceTargetDept(e.target.value)}
+                    >
+                      <option value="">Choisir...</option>
+                      {(filterOptions.filieres || []).map((f: any) => (
+                        <option key={typeof f === 'object' ? f.id : f} value={typeof f === 'object' ? f.id : f}>
+                          {typeof f === 'object' ? (f.name || f.libelle || f.title) : f}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* Niveau cible */}
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
+                      Niveau *
+                    </label>
+                    <select
+                      style={{ width: '100%', height: 38, borderRadius: 6, border: '1px solid #ced4da', padding: '0 8px', fontSize: 13 }}
+                      value={advanceTargetLevel}
+                      onChange={e => setAdvanceTargetLevel(e.target.value)}
+                    >
+                      <option value="">Choisir...</option>
+                      {(filterOptions.niveaux || []).map((n: any) => (
+                        <option key={typeof n === 'object' ? n.value : n} value={typeof n === 'object' ? n.value : n}>
+                          {typeof n === 'object' ? (n.label || n.value) : n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                {/* Motif */}
+                <div style={{ marginTop: 12 }}>
+                  <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
+                    Motif (optionnel)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ex : Passage automatique session normale 2026"
+                    value={advanceReason}
+                    onChange={e => setAdvanceReason(e.target.value)}
+                    style={{ width: '100%', height: 38, borderRadius: 6, border: '1px solid #ced4da', padding: '0 12px', fontSize: 13 }}
+                  />
+                </div>
+              </div>
+
+              {/* Sélection des étudiants */}
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                  <p style={{ fontWeight: 600, margin: 0, fontSize: 14 }}>
+                    Étudiants ({selectedStudentIds.length}/{students.length} sélectionné(s))
+                  </p>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" onClick={selectAllStudents}
+                      style={{ fontSize: 12, padding: '4px 10px', borderRadius: 6, border: '1px solid #0d6efd', background: '#e7f1ff', color: '#0d6efd', cursor: 'pointer', fontWeight: 600 }}>
+                      Tout sélectionner
+                    </button>
+                    <button type="button" onClick={clearSelection}
+                      style={{ fontSize: 12, padding: '4px 10px', borderRadius: 6, border: '1px solid #6c757d', background: '#f8f9fa', color: '#6c757d', cursor: 'pointer', fontWeight: 600 }}>
+                      Tout effacer
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ maxHeight: 280, overflowY: 'auto', border: '1px solid #dee2e6', borderRadius: 8 }}>
+                  {students.length === 0 ? (
+                    <p style={{ textAlign: 'center', color: '#6c757d', padding: '24px 0', fontSize: 13 }}>
+                      Aucun étudiant dans la liste actuelle. Appliquez des filtres.
+                    </p>
+                  ) : students.map((s: any) => {
+                    const isSelected = selectedStudentIds.includes(s.id)
+                    return (
+                      <label key={s.id} style={{
+                        display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px',
+                        borderBottom: '1px solid #f1f3f5', cursor: 'pointer',
+                        background: isSelected ? '#e7f1ff' : 'transparent',
+                        transition: 'background .1s',
+                      }}>
+                        <input type="checkbox" checked={isSelected}
+                          onChange={() => toggleSelectStudent(s.id)}
+                          style={{ width: 16, height: 16, cursor: 'pointer' }} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <p style={{ margin: 0, fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {s.nomPrenoms}
+                          </p>
+                          <p style={{ margin: 0, fontSize: 11, color: '#6c757d' }}>
+                            {s.matricule ?? 'N/A'} · {s.filiere} · Niv. {s.niveau} · {s.annee}
+                          </p>
+                        </div>
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Pied */}
+            <div style={{ padding: '16px 24px', borderTop: '1px solid #e9ecef', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" onClick={() => { setShowAdvanceModal(false); clearSelection() }} disabled={advancing}
+                style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid #ced4da', background: '#f8f9fa', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>
+                Annuler
+              </button>
+              <button type="button" onClick={handleBulkAdvance} disabled={advancing || selectedStudentIds.length === 0}
+                style={{
+                  padding: '8px 24px', borderRadius: 8, border: 'none',
+                  background: advancing || selectedStudentIds.length === 0 ? '#ccc' : '#0d6efd',
+                  color: '#fff', cursor: advancing || selectedStudentIds.length === 0 ? 'not-allowed' : 'pointer',
+                  fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 8,
+                }}>
+                {advancing && <CSpinner size="sm" />}
+                {advancing ? 'En cours...' : `Faire passer (${selectedStudentIds.length})`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

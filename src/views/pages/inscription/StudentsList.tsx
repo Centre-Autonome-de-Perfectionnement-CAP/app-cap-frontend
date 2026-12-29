@@ -197,7 +197,6 @@ const StudentsList = () => {
       setAdvancing(false)
     }
   }, [selectedStudentIds, advanceTargetYear, advanceTargetDept, advanceTargetLevel, advanceReason, clearSelection])
-  )
   // ─────────────────────────────────────────────────────────────────────────
 
   const detailsModal = useStudentDetails({ getStudentDetails: getStudentDetailsFromHook })

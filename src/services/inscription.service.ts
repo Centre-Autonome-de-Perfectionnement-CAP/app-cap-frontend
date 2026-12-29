@@ -660,8 +660,7 @@ class InscriptionService {
     reason?: string
   }): Promise<{ data: { advanced: number; skipped: number; errors: { id: number; error: string }[] }; message: string }> => {
     return await HttpService.post(`${INSCRIPTION_ROUTES.BASE}/students/bulk-advance`, payload)
-  }    );
-  };
+  }
 
   removeClassResponsible = async (studentId: number) => {
     return await HttpService.post(

@@ -60,6 +60,11 @@ const StudentsList = () => {
   // ── Changer d'année ─────────────────────────────────────────────────────
   const [transferYearStudent, setTransferYearStudent] = useState<any | null>(null)
 
+  // ── Changer d'année en masse ─────────────────────────────────────────────
+  const [bulkTransferYear, setBulkTransferYear]   = useState('')
+  const [bulkTransferReason, setBulkTransferReason] = useState('')
+  const [bulkTransferring, setBulkTransferring]   = useState(false)
+
   // ── Responsable ─────────────────────────────────────────────────────────
   const [groupResponsibleMap, setGroupResponsibleMap] = useState<Record<string, number>>({})
   const [assigningId, setAssigningId] = useState<number | null>(null)
@@ -121,8 +126,7 @@ const StudentsList = () => {
     finally { setLoadingAllStudents(false) }
   }, [selectedYear, selectedFiliere, selectedRedoublant, selectedNiveau, searchQuery, selectedCohort, students])
 
-  const handleBulkAdvance = useCallback(async () => {
-    if (!advanceTargetYear || !advanceTargetDept || !advanceTargetLevel) {
+  const handleBulkAdvance = useCallback(async () => {    if (!advanceTargetYear || !advanceTargetDept || !advanceTargetLevel) {
       Swal.fire({ icon: 'warning', title: 'Champs requis', text: 'Sélectionnez l\'année, la filière et le niveau cibles.' })
       return
     }
@@ -150,6 +154,34 @@ const StudentsList = () => {
       Swal.fire({ icon: 'error', title: 'Erreur', text: e?.message || 'Impossible d\'effectuer le passage.' })
     } finally { setAdvancing(false) }
   }, [selectedStudentIds, advanceTargetYear, advanceTargetDept, advanceTargetLevel, advanceReason, clearSelection])
+
+  const handleBulkTransferYear = useCallback(async () => {
+    if (!bulkTransferYear) {
+      Swal.fire({ icon: 'warning', title: 'Année requise', text: 'Sélectionnez l\'année académique cible.' })
+      return
+    }
+    if (selectedStudentIds.length === 0) {
+      Swal.fire({ icon: 'warning', title: 'Aucun étudiant', text: 'Sélectionnez au moins un étudiant.' })
+      return
+    }
+    setBulkTransferring(true)
+    try {
+      const res = await InscriptionService.bulkTransferYear({
+        pending_student_ids: selectedStudentIds,
+        to_academic_year_id: parseInt(bulkTransferYear),
+        reason:              bulkTransferReason || undefined,
+      })
+      const { transferred, skipped, errors } = res.data
+      setShowAdvanceModal(false); clearSelection()
+      setBulkTransferYear(''); setBulkTransferReason('')
+      Swal.fire({
+        icon: errors.length > 0 ? 'warning' : 'success', title: 'Changement d\'année effectué',
+        html: `<b>${transferred}</b> dossier(s) transféré(s).<br>${skipped > 0 ? `<b>${skipped}</b> ignoré(s).` : ''}${errors.length > 0 ? `<br><b>${errors.length}</b> erreur(s).` : ''}`,
+      })
+    } catch (e: any) {
+      Swal.fire({ icon: 'error', title: 'Erreur', text: e?.message || 'Impossible de changer l\'année.' })
+    } finally { setBulkTransferring(false) }
+  }, [selectedStudentIds, bulkTransferYear, bulkTransferReason, clearSelection])
 
   const detailsModal = useStudentDetails({ getStudentDetails: getStudentDetailsFromHook })
   const editModal = useStudentEdit({
@@ -412,13 +444,42 @@ const StudentsList = () => {
               </div>
             </div>
 
-            {/* Pied */}
-            <div style={{ padding: '16px 24px', borderTop: '1px solid #e9ecef', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button type="button" onClick={() => { setShowAdvanceModal(false); clearSelection() }} disabled={advancing} style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid #ced4da', background: '#f8f9fa', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>Annuler</button>
-              <button type="button" onClick={handleBulkAdvance} disabled={advancing || selectedStudentIds.length === 0} style={{ padding: '8px 24px', borderRadius: 8, border: 'none', background: advancing || selectedStudentIds.length === 0 ? '#ccc' : '#0d6efd', color: '#fff', cursor: advancing || selectedStudentIds.length === 0 ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-                {advancing && <CSpinner size="sm" />}
-                {advancing ? 'En cours...' : `Faire passer (${selectedStudentIds.length})`}
-              </button>
+            {/* Pied — deux actions */}
+            <div style={{ padding: '16px 24px', borderTop: '1px solid #e9ecef', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {/* Changer d'année en masse */}
+              <div style={{ background: '#f8f9fa', borderRadius: 8, padding: '12px 14px' }}>
+                <p style={{ fontWeight: 700, fontSize: 13, margin: '0 0 8px', color: '#495057' }}>↷ Changer d'année académique ({selectedStudentIds.length} sélectionné(s))</p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                  <div style={{ flex: 1, minWidth: 160 }}>
+                    <Select
+                      options={yearOptions}
+                      value={yearOptions.find(o => o.value === bulkTransferYear) || null}
+                      onChange={(o: any) => setBulkTransferYear(o?.value || '')}
+                      placeholder="Année cible..."
+                      isClearable
+                      styles={{ control: (b: any) => ({ ...b, minHeight: 34, fontSize: 13 }) }}
+                    />
+                  </div>
+                  <input type="text" placeholder="Motif (optionnel)" value={bulkTransferReason} onChange={e => setBulkTransferReason(e.target.value)}
+                    style={{ flex: 1, minWidth: 160, height: 34, borderRadius: 6, border: '1px solid #ced4da', padding: '0 10px', fontSize: 13 }} />
+                  <button type="button" onClick={handleBulkTransferYear} disabled={bulkTransferring || selectedStudentIds.length === 0 || !bulkTransferYear}
+                    style={{ padding: '7px 16px', borderRadius: 8, border: 'none', background: bulkTransferring || selectedStudentIds.length === 0 || !bulkTransferYear ? '#ccc' : '#6c757d', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+                    {bulkTransferring && <CSpinner size="sm" />}
+                    {bulkTransferring ? 'En cours...' : 'Changer l\'année'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Passage en année supérieure */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button type="button" onClick={() => { setShowAdvanceModal(false); clearSelection() }} disabled={advancing || bulkTransferring}
+                  style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid #ced4da', background: '#f8f9fa', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>Annuler</button>
+                <button type="button" onClick={handleBulkAdvance} disabled={advancing || selectedStudentIds.length === 0}
+                  style={{ padding: '8px 24px', borderRadius: 8, border: 'none', background: advancing || selectedStudentIds.length === 0 ? '#ccc' : '#0d6efd', color: '#fff', cursor: advancing || selectedStudentIds.length === 0 ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {advancing && <CSpinner size="sm" />}
+                  {advancing ? 'En cours...' : `Faire passer (${selectedStudentIds.length})`}
+                </button>
+              </div>
             </div>
           </div>
         </div>

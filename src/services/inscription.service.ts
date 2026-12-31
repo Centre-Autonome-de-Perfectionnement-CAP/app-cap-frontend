@@ -662,6 +662,15 @@ class InscriptionService {
     return await HttpService.post(`${INSCRIPTION_ROUTES.BASE}/students/bulk-advance`, payload)
   }
 
+  /** Changement d'année académique en masse. */
+  bulkTransferYear = async (payload: {
+    pending_student_ids: number[]
+    to_academic_year_id: number
+    reason?: string
+  }): Promise<{ data: { transferred: number; skipped: number; errors: { id: number; error: string }[] }; message: string }> => {
+    return await HttpService.post(`${INSCRIPTION_ROUTES.BASE}/students/bulk-transfer-year`, payload)
+  }
+
   removeClassResponsible = async (studentId: number) => {
     return await HttpService.post(
       `${INSCRIPTION_ROUTES.BASE}/students/${studentId}/remove-class-responsible`,

@@ -38,12 +38,10 @@ interface StudentTableProps {
   students: Student[]
   loading: boolean
   onRowClick: (studentId: number) => void
-  // Callback responsable - reçoit personal_information_id et l'état actuel
   onAssignResponsible?: (personalInfoId: number, isCurrently: boolean) => Promise<void>
-  // Map groupName → personal_information_id du responsable actuel
   groupResponsibleMap?: Record<string, number>
-  // personal_information_id en cours de traitement (spinner)
   assigningId?: number | null
+  onTransferYear?: (student: Student) => void
 }
 
 const StudentTable: React.FC<StudentTableProps> = ({
@@ -53,6 +51,7 @@ const StudentTable: React.FC<StudentTableProps> = ({
   onAssignResponsible,
   groupResponsibleMap = {},
   assigningId = null,
+  onTransferYear,
 }) => {
   if (loading) {
     return <LoadingSpinner message="Chargement des étudiants..." />
@@ -83,6 +82,9 @@ const StudentTable: React.FC<StudentTableProps> = ({
           <CTableHeaderCell>Statut</CTableHeaderCell>
           {showResponsableColumn && (
             <CTableHeaderCell>Responsable</CTableHeaderCell>
+          )}
+          {!!onTransferYear && (
+            <CTableHeaderCell>Année</CTableHeaderCell>
           )}
         </CTableRow>
       </CTableHead>
@@ -148,33 +150,29 @@ const StudentTable: React.FC<StudentTableProps> = ({
               {showResponsableColumn && (
                 <CTableDataCell onClick={(e) => e.stopPropagation()}>
                   {isResponsible ? (
-                    // Cet étudiant est responsable → bouton Retirer
-                    <CButton
-                      color="warning"
-                      size="sm"
-                      variant="outline"
-                      disabled={isAssigning}
-                      onClick={() => onAssignResponsible!(piId, true)}
-                    >
+                    <CButton color="warning" size="sm" variant="outline" disabled={isAssigning}
+                      onClick={() => onAssignResponsible!(piId, true)}>
                       {isAssigning ? <CSpinner size="sm" /> : '★ Retirer'}
                     </CButton>
                   ) : groupHasOtherResponsible ? (
-                    // Un autre du même groupe est responsable → verrouillé
-                    <CButton color="secondary" size="sm" variant="outline" disabled>
-                      Indisponible
-                    </CButton>
+                    <CButton color="secondary" size="sm" variant="outline" disabled>Indisponible</CButton>
                   ) : (
-                    // Aucun responsable dans ce groupe → bouton Nommer
-                    <CButton
-                      color="info"
-                      size="sm"
-                      variant="outline"
-                      disabled={isAssigning}
-                      onClick={() => onAssignResponsible!(piId, false)}
-                    >
+                    <CButton color="info" size="sm" variant="outline" disabled={isAssigning}
+                      onClick={() => onAssignResponsible!(piId, false)}>
                       {isAssigning ? <CSpinner size="sm" /> : 'Nommer'}
                     </CButton>
                   )}
+                </CTableDataCell>
+              )}
+
+              {/* ── Colonne Changer d'année ── */}
+              {!!onTransferYear && (
+                <CTableDataCell onClick={(e) => e.stopPropagation()}>
+                  <CButton color="secondary" size="sm" variant="outline"
+                    onClick={() => onTransferYear(student)}
+                    title="Changer l'année académique de cet étudiant">
+                    ↷ Année
+                  </CButton>
                 </CTableDataCell>
               )}
             </CTableRow>

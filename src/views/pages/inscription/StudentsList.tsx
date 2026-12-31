@@ -5,6 +5,7 @@
 
 import React, { useState, useCallback } from 'react'
 import { CButton, CCard, CCardHeader, CCardBody, CAlert, CSpinner } from '@coreui/react'
+import Select from 'react-select'
 import {
   StudentsFilter,
   StudentTable,
@@ -13,6 +14,7 @@ import {
   GroupCreationModal,
   WhatsAppBroadcastModal,
 } from '../../../components/inscription'
+import TransferAcademicYearModal from '../../../components/inscription/TransferAcademicYearModal'
 import { LoadingSpinner, Pagination } from '../../../components/common'
 import { useDebounce } from '../../../hooks/common'
 import {
@@ -66,6 +68,13 @@ const StudentsList = () => {
   const [advanceTargetLevel, setAdvanceTargetLevel]   = useState('')
   const [advanceReason, setAdvanceReason]             = useState('')
   const [advancing, setAdvancing]                     = useState(false)
+
+  // ── Tous les étudiants filtrés (pour le modal de passage) ────────────────
+  const [allFilteredStudents, setAllFilteredStudents]   = useState<any[]>([])
+  const [loadingAllStudents, setLoadingAllStudents]     = useState(false)
+
+  // ── Changer d'année académique ───────────────────────────────────────────
+  const [transferYearStudent, setTransferYearStudent] = useState<any | null>(null)
 
   // ── Responsable ──────────────────────────────────────────────────────────
   // Map { classGroupName → personal_information_id } du responsable de chaque groupe
@@ -159,10 +168,27 @@ const StudentsList = () => {
   }, [])
 
   const selectAllStudents = useCallback(() => {
-    setSelectedStudentIds(students.map((s: any) => s.id))
-  }, [students])
+    setSelectedStudentIds(allFilteredStudents.map((s: any) => s.id))
+  }, [allFilteredStudents])
 
   const clearSelection = useCallback(() => setSelectedStudentIds([]), [])
+
+  // Ouvre le modal et charge TOUS les étudiants filtrés (sans pagination)
+  const openAdvanceModal = useCallback(async () => {
+    setShowAdvanceModal(true)
+    setLoadingAllStudents(true)
+    try {
+      const res = await InscriptionService.studentsList(
+        selectedYear, selectedFiliere, 'all', selectedRedoublant,
+        selectedNiveau, 1, searchQuery, 10000, selectedCohort
+      )
+      setAllFilteredStudents(res.data || [])
+    } catch {
+      setAllFilteredStudents(students) // fallback page courante
+    } finally {
+      setLoadingAllStudents(false)
+    }
+  }, [selectedYear, selectedFiliere, selectedRedoublant, selectedNiveau, searchQuery, selectedCohort, students])
 
   const handleBulkAdvance = useCallback(async () => {
     if (!advanceTargetYear || !advanceTargetDept || !advanceTargetLevel) {
@@ -444,7 +470,7 @@ const StudentsList = () => {
             <CButton
               color="warning"
               size="sm"
-              onClick={() => setShowAdvanceModal(true)}
+              onClick={() => openAdvanceModal()}
               title="Faire passer des étudiants en année supérieure"
             >
               Passage année sup.
@@ -486,6 +512,7 @@ const StudentsList = () => {
               onAssignResponsible={handleAssignResponsible}
               groupResponsibleMap={groupResponsibleMap}
               assigningId={assigningId}
+              onTransferYear={(s: any) => setTransferYearStudent(s)}
             />
           </div>
 
@@ -533,6 +560,24 @@ const StudentsList = () => {
         onClose={() => setShowWhatsAppModal(false)}
       />
 
+      {/* ── Modal changer d'année académique ───────────────────────────── */}
+      {transferYearStudent && (
+        <TransferAcademicYearModal
+          visible={!!transferYearStudent}
+          onClose={() => setTransferYearStudent(null)}
+          student={transferYearStudent}
+          onTransfer={async (studentId: number, toAcademicYearId: number, reason: string) => {
+            try {
+              await InscriptionService.transferAcademicYear(studentId, toAcademicYearId, reason)
+              setTransferYearStudent(null)
+              Swal.fire({ icon: 'success', title: 'Année mise à jour', timer: 2000, showConfirmButton: false })
+            } catch (e: any) {
+              Swal.fire({ icon: 'error', title: 'Erreur', text: e?.message || 'Impossible de changer l\'année.' })
+            }
+          }}
+        />
+      )}
+
       {/* ── Modal passage en année supérieure ──────────────────────────── */}
       {showAdvanceModal && (
         <div style={{
@@ -566,55 +611,56 @@ const StudentsList = () => {
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
                       Année académique *
+                  {/* Année cible */}
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
+                      Année académique *
                     </label>
-                    <select
-                      style={{ width: '100%', height: 38, borderRadius: 6, border: '1px solid #ced4da', padding: '0 8px', fontSize: 13 }}
-                      value={advanceTargetYear}
-                      onChange={e => setAdvanceTargetYear(e.target.value)}
-                    >
-                      <option value="">Choisir...</option>
-                      {(filterOptions.years || []).map((y: any) => (
-                        <option key={typeof y === 'object' ? y.id : y} value={typeof y === 'object' ? y.id : y}>
-                          {typeof y === 'object' ? (y.libelle || y.academic_year) : y}
-                        </option>
-                      ))}
-                    </select>
+                    <Select
+                      options={(filterOptions.years || []).map((y: any) => ({
+                        value: String(typeof y === 'object' ? y.id : y),
+                        label: typeof y === 'object' ? (y.libelle || y.academic_year) : y,
+                      }))}
+                      value={advanceTargetYear ? { value: advanceTargetYear, label: (filterOptions.years || []).map((y: any) => ({ value: String(typeof y === 'object' ? y.id : y), label: typeof y === 'object' ? (y.libelle || y.academic_year) : y })).find(o => o.value === advanceTargetYear)?.label || advanceTargetYear } : null}
+                      onChange={(opt: any) => setAdvanceTargetYear(opt?.value || '')}
+                      placeholder="Choisir..."
+                      isClearable
+                      styles={{ control: (b: any) => ({ ...b, minHeight: 38, fontSize: 13 }) }}
+                    />
                   </div>
                   {/* Filière cible */}
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
                       Filière *
                     </label>
-                    <select
-                      style={{ width: '100%', height: 38, borderRadius: 6, border: '1px solid #ced4da', padding: '0 8px', fontSize: 13 }}
-                      value={advanceTargetDept}
-                      onChange={e => setAdvanceTargetDept(e.target.value)}
-                    >
-                      <option value="">Choisir...</option>
-                      {(filterOptions.filieres || []).map((f: any) => (
-                        <option key={typeof f === 'object' ? f.id : f} value={typeof f === 'object' ? f.id : f}>
-                          {typeof f === 'object' ? (f.name || f.libelle || f.title) : f}
-                        </option>
-                      ))}
-                    </select>
+                    <Select
+                      options={(filterOptions.filieres || []).map((f: any) => ({
+                        value: String(typeof f === 'object' ? f.id : f),
+                        label: typeof f === 'object' ? (f.name || f.title || f.libelle) : f,
+                      }))}
+                      value={advanceTargetDept ? { value: advanceTargetDept, label: (filterOptions.filieres || []).map((f: any) => ({ value: String(typeof f === 'object' ? f.id : f), label: typeof f === 'object' ? (f.name || f.title || f.libelle) : f })).find(o => o.value === advanceTargetDept)?.label || advanceTargetDept } : null}
+                      onChange={(opt: any) => setAdvanceTargetDept(opt?.value || '')}
+                      placeholder="Choisir..."
+                      isClearable
+                      styles={{ control: (b: any) => ({ ...b, minHeight: 38, fontSize: 13 }) }}
+                    />
                   </div>
                   {/* Niveau cible */}
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
                       Niveau *
                     </label>
-                    <select
-                      style={{ width: '100%', height: 38, borderRadius: 6, border: '1px solid #ced4da', padding: '0 8px', fontSize: 13 }}
-                      value={advanceTargetLevel}
-                      onChange={e => setAdvanceTargetLevel(e.target.value)}
-                    >
-                      <option value="">Choisir...</option>
-                      {(filterOptions.niveaux || []).map((n: any) => (
-                        <option key={typeof n === 'object' ? n.value : n} value={typeof n === 'object' ? n.value : n}>
-                          {typeof n === 'object' ? (n.label || n.value) : n}
-                        </option>
-                      ))}
-                    </select>
+                    <Select
+                      options={(filterOptions.niveaux || []).map((n: any) => ({
+                        value: typeof n === 'object' ? n.value : n,
+                        label: typeof n === 'object' ? (n.label || n.value) : n,
+                      }))}
+                      value={advanceTargetLevel ? { value: advanceTargetLevel, label: (filterOptions.niveaux || []).map((n: any) => ({ value: typeof n === 'object' ? n.value : n, label: typeof n === 'object' ? (n.label || n.value) : n })).find(o => o.value === advanceTargetLevel)?.label || advanceTargetLevel } : null}
+                      onChange={(opt: any) => setAdvanceTargetLevel(opt?.value || '')}
+                      placeholder="Choisir..."
+                      isClearable
+                      styles={{ control: (b: any) => ({ ...b, minHeight: 38, fontSize: 13 }) }}
+                    />
                   </div>
                 </div>
                 {/* Motif */}
@@ -636,10 +682,11 @@ const StudentsList = () => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                   <p style={{ fontWeight: 600, margin: 0, fontSize: 14 }}>
-                    Étudiants ({selectedStudentIds.length}/{students.length} sélectionné(s))
+                    Étudiants ({selectedStudentIds.length}/{allFilteredStudents.length} sélectionné(s))
+                    {loadingAllStudents && <span style={{ fontSize: 12, color: '#6c757d', marginLeft: 8 }}>Chargement...</span>}
                   </p>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button type="button" onClick={selectAllStudents}
+                    <button type="button" onClick={selectAllStudents} disabled={loadingAllStudents}
                       style={{ fontSize: 12, padding: '4px 10px', borderRadius: 6, border: '1px solid #0d6efd', background: '#e7f1ff', color: '#0d6efd', cursor: 'pointer', fontWeight: 600 }}>
                       Tout sélectionner
                     </button>
@@ -651,11 +698,15 @@ const StudentsList = () => {
                 </div>
 
                 <div style={{ maxHeight: 280, overflowY: 'auto', border: '1px solid #dee2e6', borderRadius: 8 }}>
-                  {students.length === 0 ? (
+                  {loadingAllStudents ? (
+                    <div style={{ textAlign: 'center', padding: '32px 0', color: '#6c757d', fontSize: 13 }}>
+                      <CSpinner size="sm" className="me-2" />Chargement de tous les étudiants filtrés…
+                    </div>
+                  ) : allFilteredStudents.length === 0 ? (
                     <p style={{ textAlign: 'center', color: '#6c757d', padding: '24px 0', fontSize: 13 }}>
-                      Aucun étudiant dans la liste actuelle. Appliquez des filtres.
+                      Aucun étudiant. Appliquez des filtres sur la liste principale.
                     </p>
-                  ) : students.map((s: any) => {
+                  ) : allFilteredStudents.map((s: any) => {
                     const isSelected = selectedStudentIds.includes(s.id)
                     return (
                       <label key={s.id} style={{

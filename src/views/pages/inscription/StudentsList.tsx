@@ -372,7 +372,7 @@ const StudentsList = () => {
 
               {/* ═══ Passage en annee superieure ═══ */}
               <div style={{ marginBottom: 20, background: '#f0f7ff', border: '1.5px solid #cce0ff', borderRadius: 10, padding: 16 }}>
-                <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 12px', color: '#1a3c5e' }}>&#x2B06; Passage en annee superieure</p>
+                <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 12px', color: '#1a3c5e' }}>Passage en annee superieure</p>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 10 }}>
                   <div>
                     <label style={{ fontSize: 11, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 3 }}>Annee cible *</label>
@@ -398,7 +398,7 @@ const StudentsList = () => {
 
               {/* ═══ Changer d'annee ═══ */}
               <div style={{ marginBottom: 20, background: '#f8f9fa', border: '1.5px solid #dee2e6', borderRadius: 10, padding: 16 }}>
-                <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 12px', color: '#495057' }}>&#x21B7; Changer d'annee academique</p>
+                <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 12px', color: '#495057' }}>Changer d'annee academique</p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 8 }}>
                   <div style={{ flex: '1 1 180px' }}>
                     <label style={{ fontSize: 11, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 3 }}>Annee cible *</label>
@@ -414,7 +414,7 @@ const StudentsList = () => {
 
               {/* ═══ Annuler passage ═══ */}
               <div style={{ marginBottom: 20, background: '#fff5f5', border: '1.5px solid #fcc', borderRadius: 10, padding: 16 }}>
-                <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 8px', color: '#dc3545' }}>&#x21A9; Annuler un passage</p>
+                <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 8px', color: '#dc3545' }}>Annuler un passage</p>
                 <p style={{ fontSize: 12, color: '#6c757d', margin: '0 0 10px' }}>Selectionnez les etudiants et l'annee dans laquelle le passage a ete fait par erreur.</p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                   <div style={{ flex: '1 1 200px' }}>

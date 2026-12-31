@@ -1,5 +1,5 @@
 // ============================================================
-// FICHIER : src/views/inscription/StudentsList.tsx
+// FICHIER : src/views/pages/inscription/StudentsList.tsx
 // ACTION  : REMPLACER tout le contenu du fichier par ceci
 // ============================================================
 
@@ -607,10 +607,6 @@ const StudentsList = () => {
               <div style={{ marginBottom: 20 }}>
                 <p style={{ fontWeight: 600, marginBottom: 12, fontSize: 14 }}>Destination</p>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-                  {/* Année cible */}
-                  <div>
-                    <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>
-                      Année académique *
                   {/* Année cible */}
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 600, color: '#495057', display: 'block', marginBottom: 4 }}>

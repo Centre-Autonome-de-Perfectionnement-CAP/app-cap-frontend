@@ -297,7 +297,7 @@ const StudentsList = () => {
   const yearOptions    = (filterOptions.years || []).map((y: any) => ({ value: String(typeof y === 'object' ? y.id : y), label: typeof y === 'object' ? (y.libelle || y.academic_year) : y }))
   const filiereOptions = (filterOptions.filieres || []).map((f: any) => ({
     value: String(typeof f === 'object' ? f.id : f),
-    label: typeof f === 'object' ? `${f.name || f.title || f.libelle || f.id}${f.cycle?.name ? ` (${f.cycle.name})` : ''}` : f,
+    label: typeof f === 'object' ? (f.title || `${f.name || f.libelle || f.id}`) : f,
   }))
   const niveauOptions  = (filterOptions.niveaux || []).map((n: any) => ({ value: typeof n === 'object' ? n.value : n, label: typeof n === 'object' ? (n.label || n.value) : n }))
 

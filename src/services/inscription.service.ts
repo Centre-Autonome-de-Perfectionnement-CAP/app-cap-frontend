@@ -662,6 +662,14 @@ class InscriptionService {
     return await HttpService.post(`${INSCRIPTION_ROUTES.BASE}/students/bulk-advance`, payload)
   }
 
+  /** Annuler un passage en année supérieure. */
+  bulkAdvanceUndo = async (payload: {
+    pending_student_ids: number[]
+    target_academic_year_id: number
+  }): Promise<{ data: { undone: number; skipped: number; errors: { id: number; error: string }[] }; message: string }> => {
+    return await HttpService.post(`${INSCRIPTION_ROUTES.BASE}/students/bulk-advance-undo`, payload)
+  }
+
   /** Changement d'année académique en masse. */
   bulkTransferYear = async (payload: {
     pending_student_ids: number[]
